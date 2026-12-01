@@ -1,6 +1,8 @@
 #ifndef ENGINE_SHADER_H
 #define ENGINE_SHADER_H
 
+#include "engine/logger.h"
+
 #include <stdint.h>
 
 #include "glad/glad.h"
@@ -57,6 +59,15 @@ shader_program_use(uint32_t program)
 		glUseProgram(program);
 		shader_program_current = program;
 	}
+}
+
+static inline int
+shader_get_uniform_location(uint32_t program, const char *name)
+{
+	int location = glGetUniformLocation(program, name);
+	if(location == -1)
+		LOG_FATAL("Got invalid shader location for %s\n", name);
+	return location;
 }
 
 #endif
