@@ -1,14 +1,14 @@
 
 
-uniform sampler2D uniform_texture0;
+uniform sampler2D T0;
 
-in vec3 out_vertex_color;
-in vec2 out_vertex_uv;
+in vec3 fs_color;
+in vec2 fs_uv;
 
-out vec4 out_fragment_color;
+out vec4 color;
 
 void
 main()
 {
-	out_fragment_color = texture(uniform_texture0, out_vertex_uv);
+	color = texture(T0, fs_uv);
 }

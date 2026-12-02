@@ -1,16 +1,19 @@
 
+uniform mat4 M;
+uniform mat4 V;
+uniform mat4 P;
 
-in vec3 in_vertex_position;
-in vec3 in_vertex_color;
-in vec2 in_vertex_uv;
+in vec3 position;
+in vec3 color;
+in vec2 uv;
 
-out vec3 out_vertex_color;
-out vec2 out_vertex_uv;
+out vec3 fs_color;
+out vec2 fs_uv;
 
 void
 main()
 {
-	gl_Position = vec4(in_vertex_position.xyz, 1.0);
-	out_vertex_color = in_vertex_color;
-	out_vertex_uv = in_vertex_uv;
+	gl_Position = P * V * M * vec4(position.xyz, 1.0);
+	fs_color = color;
+	fs_uv = uv;
 }
