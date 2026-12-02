@@ -125,7 +125,7 @@ main(int argc, char *argv[])
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer_indices);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-	uint32_t program = shader_program_create(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
+	uint32_t program = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
 	struct image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
