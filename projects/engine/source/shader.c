@@ -4,94 +4,94 @@
 uint32_t csp = 0;
 
 bool
-shader_get_compile_status(uint32_t object)
+shCompileStatus(uint32_t object)
 {
 	int32_t status;
 	glGetShaderiv(object, GL_COMPILE_STATUS, &status);
 	if(status)
 		return true;
 
-	int32_t length;
-	glGetShaderiv(object, GL_INFO_LOG_LENGTH, &length);
+	int32_t len;
+	glGetShaderiv(object, GL_INFO_LOG_LENGTH, &len);
 
-	char log[length];
-	glGetShaderInfoLog(object, length, NULL, log);
+	char log[len];
+	glGetShaderInfoLog(object, len, NULL, log);
 	LOG_ERROR("failed to compile shader, error message: %s\n", log);
 	return false;
 }
 
 bool
-shader_get_link_status(uint32_t program)
+shLinkStatus(uint32_t sp)
 {
 	int32_t status;
-	glGetProgramiv(program, GL_LINK_STATUS, &status);
+	glGetProgramiv(sp, GL_LINK_STATUS, &status);
 	if(status)
 		return true;
 
-	int32_t length;
-	glGetProgramiv(program, GL_INFO_LOG_LENGTH, &length);
+	int32_t len;
+	glGetProgramiv(sp, GL_INFO_LOG_LENGTH, &len);
 
-	char log[length];
-	glGetProgramInfoLog(program, length, NULL, log);
+	char log[len];
+	glGetProgramInfoLog(sp, len, NULL, log);
 	LOG_ERROR("failed to link shader program: %s\n", log);
 	return false;
 }
 
 uint32_t
-shader_compile(uint32_t type, const char **sources, int32_t size)
+shCompile(uint32_t type, const char **src, int32_t sz)
 {
-	uint32_t shader = glCreateShader(type);
-	glShaderSource(shader, size, sources, NULL);
-	glCompileShader(shader);
+	uint32_t sh = glCreateShader(type);
+	glShaderSource(sh, sz, src, NULL);
+	glCompileShader(sh);
 
-	if(!shader_get_compile_status(shader))
+	if(!shCompileStatus(sh))
 	{
-		glDeleteShader(shader);
+		glDeleteShader(sh);
 		return 0;
 	}
 
-	return shader;
+	return sh;
 }
 
 uint32_t
-shader_program_create(const char **vertex, int32_t vertex_size, const char **fragment, int32_t fragment_size, const char **attributes, uint32_t attributes_size)
+shCreateProg(const char **vsrc, int32_t vsz, const char **fsrc, int32_t fsz, const char **attr, uint32_t attrsz)
 {
-	uint32_t vertex_shader = shader_compile(GL_VERTEX_SHADER, vertex, vertex_size);
-	if(!vertex_shader)
+	uint32_t v = shCompile(GL_VERTEX_SHADER, vsrc, vsz);
+	if(!v)
 		return 0;
 
-	uint32_t fragment_shader = shader_compile(GL_FRAGMENT_SHADER, fragment, fragment_size);
-	if(!fragment_shader)
+	uint32_t f = shCompile(GL_FRAGMENT_SHADER, fsrc, fsz);
+	if(!f)
 	{
-		glDeleteShader(vertex_shader);
-		return 0;
-	}
-
-	uint32_t program = glCreateProgram();
-	glAttachShader(program, vertex_shader);
-	glAttachShader(program, fragment_shader);
-
-	if(attributes)
-	{
-		for(uint32_t i = 0; i < attributes_size; ++i)
-			glBindAttribLocation(program, i, attributes[i]);
-	}
-
-	glLinkProgram(program);
-	glDeleteShader(vertex_shader);
-	glDeleteShader(fragment_shader);
-
-	if(!shader_get_link_status(program))
-	{
-		glDeleteProgram(program);
+		glDeleteShader(v);
 		return 0;
 	}
 
-	return program;
+	uint32_t sp = glCreateProgram();
+	glAttachShader(sp, v);
+	glAttachShader(sp, f);
+
+	if(attr)
+	{
+		for(uint32_t i = 0; i < attrsz; ++i)
+			glBindAttribLocation(sp, i, attr[i]);
+	}
+
+	glLinkProgram(sp);
+	glDeleteShader(v);
+	glDeleteShader(f);
+
+	if(!shLinkStatus(sp))
+	{
+		glDeleteProgram(sp);
+		return 0;
+	}
+
+	return sp;
 }
 
 void
-shader_program_destroy(uint32_t program)
+shDestroyProg(uint32_t sp)
 {
-	glDeleteProgram(program);
+	glDeleteProgram(sp);
 }
