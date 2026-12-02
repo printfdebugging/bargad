@@ -19,7 +19,7 @@
  * by another helper function which would create the shader
  * for a specific subsystem and setup everything..
  *
- * 	The client code would mostly call `shader_program_use`,
+ * 	The client code would mostly call `shUseProg`,
  * or `shader_program_destroy` to use/destroy the shader program
  * respectively.
  */
@@ -44,30 +44,24 @@ uint32_t shader_program_create(
  */
 void shader_program_destroy(uint32_t program);
 
-/*!
- * @brief `shader_program_use`
- * - A helper which remembers the last shader program
- * - Avoids unnecessary shader program switches.
- */
 static inline void
-shader_program_use(uint32_t program)
+shUseProg(uint32_t sp)
 {
-	extern uint32_t shader_program_current;
-
-	if(program != shader_program_current)
+	extern uint32_t csp;
+	if(sp != csp)
 	{
-		glUseProgram(program);
-		shader_program_current = program;
+		glUseProgram(sp);
+		csp = sp;
 	}
 }
 
 static inline int
-shader_get_uniform_location(uint32_t program, const char *name)
+shGetLoc(uint32_t sp, const char *u)
 {
-	int location = glGetUniformLocation(program, name);
-	if(location == -1)
-		LOG_FATAL("Got invalid shader location for %s\n", name);
-	return location;
+	int loc = glGetUniformLocation(sp, u);
+	if(loc == -1)
+		LOG_FATAL("Got invalid shader location for %s\n", u);
+	return loc;
 }
 
 #endif

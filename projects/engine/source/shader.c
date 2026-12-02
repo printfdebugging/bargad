@@ -1,7 +1,7 @@
 #include "engine/shader.h"
 #include "engine/logger.h"
 
-uint32_t shader_program_current = 0;
+uint32_t csp = 0;
 
 bool
 shader_get_compile_status(uint32_t object)
