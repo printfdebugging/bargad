@@ -129,7 +129,7 @@ main(int argc, char *argv[])
 
 	struct image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
-	uint64_t image_format = image_format_from_channels(image.channels);
+	uint64_t image_format = image_format_from_channels(image.ch);
 
 	uint32_t texture_unit = 0;
 	glActiveTexture(GL_TEXTURE0 + texture_unit);
@@ -137,7 +137,7 @@ main(int argc, char *argv[])
 	uint32_t texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D, 0, (int)image_format, image.width, image.height, 0, (uint32_t)image_format, GL_UNSIGNED_BYTE, image.data);
+	glTexImage2D(GL_TEXTURE_2D, 0, (int)image_format, image.w, image.h, 0, (uint32_t)image_format, GL_UNSIGNED_BYTE, image.data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);

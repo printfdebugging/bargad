@@ -11,21 +11,18 @@
 
 struct image
 {
-	int width;
-	int height;
-	int channels;
-	int size;
+	int w, h, ch, sz;
 	void *data;
 };
 
 static inline uint64_t
-image_format_from_channels(int channels)
+image_format_from_channels(int ch)
 {
-	switch(channels)
+	switch(ch)
 	{
 		case 3:  return GL_RGB;
 		case 4:  return GL_RGBA;
-		default: LOG_FATAL("Unknown channel count %i\n", channels);
+		default: LOG_FATAL("Unknown channel count %i\n", ch);
 	}
 }
 
@@ -34,13 +31,13 @@ image_format_from_channels(int channels)
  * - Loads an image, flipped vertically
  */
 static inline void
-image_init_from_file(struct image *image, const char *filepath)
+image_init_from_file(struct image *img, const char *path)
 {
 	stbi_set_flip_vertically_on_load(true);
-	image->data = stbi_load(filepath, &image->width, &image->height, &image->channels, 0);
+	img->data = stbi_load(path, &img->w, &img->h, &img->ch, 0);
 
-	if(!image->data)
-		LOG_FATAL("Failed to load image %s\n", filepath);
+	if(!img->data)
+		LOG_FATAL("Failed to load image %s\n", path);
 }
 
 /*!

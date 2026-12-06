@@ -138,9 +138,9 @@ main(int argc, char *argv[])
 
 	uint32_t sp = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
-	struct image image = { 0 };
-	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
-	uint64_t image_format = image_format_from_channels(image.channels);
+	struct image img = { 0 };
+	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
+	uint64_t imgfmt = image_format_from_channels(img.ch);
 
 	uint32_t texture_unit = 0;
 	glActiveTexture(GL_TEXTURE0 + texture_unit);
@@ -148,7 +148,7 @@ main(int argc, char *argv[])
 	uint32_t texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D, 0, (int)image_format, image.width, image.height, 0, (uint32_t)image_format, GL_UNSIGNED_BYTE, image.data);
+	glTexImage2D(GL_TEXTURE_2D, 0, (int)imgfmt, img.w, img.h, 0, (uint32_t)imgfmt, GL_UNSIGNED_BYTE, img.data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
@@ -203,7 +203,7 @@ main(int argc, char *argv[])
 		window_swap_buffers(window);
 	}
 
-	image_deinit(&image);
+	image_deinit(&img);
 	window_destroy(window);
 	glfwTerminate();
 	return EXIT_SUCCESS;
