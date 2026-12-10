@@ -138,7 +138,7 @@ rotating_cube(int argc, char *argv[])
 
 	uint32_t sp = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
-	struct image img = { 0 };
+	image img = { 0 };
 	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
 	uint64_t imgfmt = image_format_from_channels(img.ch);
 

@@ -127,7 +127,7 @@ textured_square(int argc, char *argv[])
 
 	uint32_t program = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
-	struct image image = { 0 };
+	image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
 	uint64_t image_format = image_format_from_channels(image.ch);
 
