@@ -15,6 +15,8 @@ struct image
 	void *data;
 };
 
+typedef struct image image;
+
 static inline uint64_t
 image_format_from_channels(int ch)
 {
