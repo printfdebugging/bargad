@@ -30,7 +30,7 @@ os_info_log()
 		"▏	};\n"
 		"};\n";
 
-	const struct os_sysinfo info = os_sysinfo();
+	const struct osinfo info = os_getinfo();
 	LOG_WARNING(fmt, info.procs, info.memory.total / GB, info.memory.free / GB, info.memory.page_size);
 }
 
@@ -48,8 +48,8 @@ os_free(void *chunk)
 
 #if defined(__USE_POSIX)
 
-struct os_sysinfo
-os_sysinfo(void)
+struct osinfo
+os_getinfo(void)
 {
 	u64 pages = (u64)sysconf(_SC_PHYS_PAGES);
 	u64 page_size = (u64)sysconf(_SC_PAGESIZE);
@@ -57,7 +57,7 @@ os_sysinfo(void)
 	struct sysinfo usysinfo = {};
 	sysinfo(&usysinfo);
 
-	struct os_sysinfo info = {
+	struct osinfo info = {
 		.procs = (u32)get_nprocs(),
 		.memory = {
 			.total = pages * page_size,
@@ -96,15 +96,15 @@ os_munmap(void *chunk, u64 size)
 
 #elif defined(_WIN32)
 
-struct os_sysinfo
-os_sysinfo(void)
+struct osinfo
+os_getinfo(void)
 {
 	SYSTEM_INFO system = {};
 	MEMORYSTATUSEX memory = { .dwLength = sizeof(MEMORYSTATUSEX) };
 	GetSystemInfo(&system);
 	GlobalMemoryStatusEx(&memory);
 
-	struct os_sysinfo info = {
+	struct osinfo info = {
 		.procs = system.dwNumberOfProcessors,
 		.memory = {
 			.total = memory.ullTotalPhys,

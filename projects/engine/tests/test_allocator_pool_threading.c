@@ -44,7 +44,7 @@ thread_reader(void *arg)
 int
 test_allocator_pool_threading(int argc, char *argv[])
 {
-	u64 procs = os_sysinfo().procs;
+	u64 procs = os_getinfo().procs;
 	uv_thread_t threads[procs];
 	struct thread_context contexts[procs];
 

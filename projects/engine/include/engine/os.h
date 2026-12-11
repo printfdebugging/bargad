@@ -4,7 +4,7 @@
 #include "engine/features.h"
 #include "engine/types.h"
 
-struct os_sysinfo
+struct osinfo
 {
 	u32 procs;
 	struct
@@ -16,12 +16,12 @@ struct os_sysinfo
 };
 
 /*!
- * @brief `os_sysinfo`
+ * @brief `os_getinfo`
  * - Returns the system info using various platform specific helper/library functions
  * - On Unix, `sysconf` and `sysinfo`
  * - On Win32, `GetSystemInfo` and `GlobalMemoryStatusEx`
  */
-struct os_sysinfo os_sysinfo(void);
+struct osinfo os_getinfo(void);
 
 /*!
  * @brief `os_malloc`
