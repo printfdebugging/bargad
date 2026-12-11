@@ -56,20 +56,20 @@ shader_compile(u32 type, const char **src, i32 sz)
 u32
 shader_create_program(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char **attr, u32 attrsz)
 {
-	u32 v = shader_compile(GL_VERTEX_SHADER, vsrc, vsz);
-	if(!v)
+	u32 vs = shader_compile(GL_VERTEX_SHADER, vsrc, vsz);
+	if(!vs)
 		return 0;
 
-	u32 f = shader_compile(GL_FRAGMENT_SHADER, fsrc, fsz);
-	if(!f)
+	u32 fs = shader_compile(GL_FRAGMENT_SHADER, fsrc, fsz);
+	if(!fs)
 	{
-		glDeleteShader(v);
+		glDeleteShader(vs);
 		return 0;
 	}
 
 	u32 sp = glCreateProgram();
-	glAttachShader(sp, v);
-	glAttachShader(sp, f);
+	glAttachShader(sp, vs);
+	glAttachShader(sp, fs);
 
 	if(attr)
 	{
@@ -78,8 +78,8 @@ shader_create_program(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, co
 	}
 
 	glLinkProgram(sp);
-	glDeleteShader(v);
-	glDeleteShader(f);
+	glDeleteShader(vs);
+	glDeleteShader(fs);
 
 	if(!shader_link_status(sp))
 	{
