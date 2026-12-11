@@ -24,9 +24,9 @@ enum vertex_attribute
 };
 
 static const char *attributes[] = {
-	[vertex_attribute_position] = "in_vertex_position",
-	[vertex_attribute_color] = "in_vertex_color",
-	[vertex_attribute_uv] = "in_vertex_uv",
+	[vertex_attribute_position] = "position",
+	[vertex_attribute_color] = "color",
+	[vertex_attribute_uv] = "uv",
 };
 
 #define version "#version 460 core"
@@ -144,12 +144,8 @@ textured_square(int argc, char *argv[])
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	{
-		i32 location = glGetUniformLocation(program, "uniform_texture0");
-		if(location == -1)
-			LOG_FATAL("Invalid uniform location, got -1\n");
-		glProgramUniform1i(program, location, (i32)texture_unit);
-	}
+	i32 T0 = shGetLoc(program, "T0");
+	glProgramUniform1i(program, T0, (i32)texture_unit);
 
 	glClearColor(HexRGBA(0X00212bFF));
 	glUseProgram(program);
