@@ -4,7 +4,7 @@
 u32 csp = 0;
 
 bool
-shCompileStatus(u32 object)
+shader_compile_status(u32 object)
 {
 	i32 status;
 	glGetShaderiv(object, GL_COMPILE_STATUS, &status);
@@ -21,7 +21,7 @@ shCompileStatus(u32 object)
 }
 
 bool
-shLinkStatus(u32 sp)
+shader_link_status(u32 sp)
 {
 	i32 status;
 	glGetProgramiv(sp, GL_LINK_STATUS, &status);
@@ -38,13 +38,13 @@ shLinkStatus(u32 sp)
 }
 
 u32
-shCompile(u32 type, const char **src, i32 sz)
+shader_compile(u32 type, const char **src, i32 sz)
 {
 	u32 sh = glCreateShader(type);
 	glShaderSource(sh, sz, src, NULL);
 	glCompileShader(sh);
 
-	if(!shCompileStatus(sh))
+	if(!shader_compile_status(sh))
 	{
 		glDeleteShader(sh);
 		return 0;
@@ -54,13 +54,13 @@ shCompile(u32 type, const char **src, i32 sz)
 }
 
 u32
-shCreateProg(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char **attr, u32 attrsz)
+shader_create_program(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char **attr, u32 attrsz)
 {
-	u32 v = shCompile(GL_VERTEX_SHADER, vsrc, vsz);
+	u32 v = shader_compile(GL_VERTEX_SHADER, vsrc, vsz);
 	if(!v)
 		return 0;
 
-	u32 f = shCompile(GL_FRAGMENT_SHADER, fsrc, fsz);
+	u32 f = shader_compile(GL_FRAGMENT_SHADER, fsrc, fsz);
 	if(!f)
 	{
 		glDeleteShader(v);
@@ -81,7 +81,7 @@ shCreateProg(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char 
 	glDeleteShader(v);
 	glDeleteShader(f);
 
-	if(!shLinkStatus(sp))
+	if(!shader_link_status(sp))
 	{
 		glDeleteProgram(sp);
 		return 0;
@@ -91,7 +91,7 @@ shCreateProg(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char 
 }
 
 void
-shDestroyProg(u32 sp)
+shader_destroy_program(u32 sp)
 {
 	glDeleteProgram(sp);
 }
