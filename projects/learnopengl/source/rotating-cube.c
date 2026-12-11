@@ -136,7 +136,7 @@ rotating_cube(int argc, char *argv[])
 	glEnableVertexAttribArray(vertex_attribute_position);
 	glEnableVertexAttribArray(vertex_attribute_uv);
 
-	u32 sp = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
+	u32 sp = shader_create_program(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
 	image img = { 0 };
 	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
@@ -156,10 +156,10 @@ rotating_cube(int argc, char *argv[])
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 	struct uniform_locations locations = {
-		.T0 = shGetLoc(sp, "T0"),
-		.M = shGetLoc(sp, "M"),
-		.V = shGetLoc(sp, "V"),
-		.P = shGetLoc(sp, "P"),
+		.T0 = shader_get_location(sp, "T0"),
+		.M = shader_get_location(sp, "M"),
+		.V = shader_get_location(sp, "V"),
+		.P = shader_get_location(sp, "P"),
 	};
 
 	glProgramUniform1i(sp, locations.T0, (i32)texture_unit);

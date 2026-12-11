@@ -125,7 +125,7 @@ textured_square(int argc, char *argv[])
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer_indices);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-	u32 program = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
+	u32 program = shader_create_program(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
 	image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
@@ -144,7 +144,7 @@ textured_square(int argc, char *argv[])
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	i32 T0 = shGetLoc(program, "T0");
+	i32 T0 = shader_get_location(program, "T0");
 	glProgramUniform1i(program, T0, (i32)texture_unit);
 
 	glClearColor(HexRGBA(0X00212bFF));
