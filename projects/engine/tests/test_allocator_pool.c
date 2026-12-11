@@ -12,7 +12,7 @@ test_allocator_pool(int argc, char *argv[])
 {
 	struct pool_options options = {
 		.alignment = sizeof(u64),
-		.chunksize = 64u * KB,
+		.chunksz = 64u * KB,
 		.reserve = 1u * GB
 	};
 

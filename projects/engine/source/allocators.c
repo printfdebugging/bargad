@@ -6,85 +6,72 @@
 #include <inttypes.h>
 
 bool
-pool_init(struct pool *pool, struct pool_options options)
+pool_init(struct pool *p, struct pool_options o)
 {
 #if defined(DEBUG)
-	bool invalid_options =
-		!options.alignment ||
-		!options.chunksize ||
-		!options.reserve;
 
-	bool invalid_alignment =
-		!is_power_of_two(options.alignment) ||
-		!is_power_of_two(options.chunksize);
-
-	if(invalid_options)
+	if(!o.alignment || !o.chunksz || !o.reserve)
 	{
 		LOG_ERROR("invalid pool_options\n");
 		return false;
 	}
 
-	if(invalid_alignment)
+	if(!is_power_of_two(o.alignment) || !is_power_of_two(o.chunksz))
 	{
-		LOG_ERROR("options.alignment %" PRIu64 ", or options.chunksize %" PRIu64 " is not a power of 2\n", options.alignment, options.chunksize);
+		LOG_ERROR("options.alignment %" PRIu64 ", or options.chunksize %" PRIu64 " is not a power of 2\n", o.alignment, o.chunksz);
 		return false;
 	}
 #endif
 
-	void *chunk = os_mmap(options.reserve);
-
-	bool invalid_allocation =
-		!chunk ||
-		!os_mprotect(chunk, options.chunksize);
-
-	if(invalid_allocation)
+	void *chunk = os_mmap(o.reserve);
+	if(!chunk || !os_mprotect(chunk, o.chunksz))
 	{
 		LOG_ERROR("failed to allocate, reserve, or commit memory\n");
 		return false;
 	}
 
-	pool->beg = chunk;
-	pool->cur = chunk;
-	pool->end = pool->cur + options.chunksize;
-	pool->options = options;
+	p->beg = chunk;
+	p->cur = chunk;
+	p->end = p->cur + o.chunksz;
+	p->opts = o;
 	return true;
 }
 
 void *
-pool_allocate(struct pool *pool, u64 size)
+pool_allocate(struct pool *p, u64 sz)
 {
-	u64 committed = (u64)(pool->end - pool->beg);
-	u64 used = (u64)(pool->cur - pool->beg);
+	u64 committed = (u64)(p->end - p->beg);
+	u64 used = (u64)(p->cur - p->beg);
 	u64 available = committed - used;
 
-	if(size < available)
+	if(sz < available)
 	{
-		void *chunk = pool->cur;
-		pool->cur += size;
+		void *chunk = p->cur;
+		p->cur += sz;
 		return chunk;
 	}
 
-	u64 needed = size - available + pool->options.chunksize;
-	u64 remaining = pool->options.reserve - committed;
+	u64 needed = sz - available + p->opts.chunksz;
+	u64 remaining = p->opts.reserve - committed;
 
 	if(remaining < needed)
 		LOG_FATAL("the reserves can't fulfill this request\n");
 
-	if(!os_mprotect(pool->end, needed))
+	if(!os_mprotect(p->end, needed))
 		LOG_FATAL("failed to commit memory\n");
 
-	pool->end += needed;
-	return pool_allocate(pool, size);
+	p->end += needed;
+	return pool_allocate(p, sz);
 }
 
 void
-pool_reset(struct pool *pool)
+pool_reset(struct pool *p)
 {
-	pool->cur = pool->beg;
+	p->cur = p->beg;
 }
 
 void
-pool_deinit(struct pool *pool)
+pool_deinit(struct pool *p)
 {
-	os_munmap(pool->beg, pool->options.reserve);
+	os_munmap(p->beg, p->opts.reserve);
 }

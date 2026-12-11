@@ -45,7 +45,7 @@ test_env(int argc, char *argv[])
 	struct env_options options = {
 		.pool_options = (struct pool_options) {
 			.alignment = 8,
-			.chunksize = 64 * KB,
+			.chunksz = 64 * KB,
 			.reserve = 04 * GB,
 		},
 	};

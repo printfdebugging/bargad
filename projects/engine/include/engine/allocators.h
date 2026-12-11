@@ -14,9 +14,9 @@ struct pool
 	struct pool_options
 	{
 		u64 alignment;
-		u64 chunksize;
+		u64 chunksz;
 		u64 reserve;
-	} options;
+	} opts;
 };
 
 /*!
@@ -25,7 +25,7 @@ struct pool
  * - Reserves `options.reserve` size virtual address space
  * - Commits `options.chunksize` for the initial capacity
  */
-bool pool_init(struct pool *pool, struct pool_options options);
+bool pool_init(struct pool *p, struct pool_options o);
 
 /*!
  * @brief `pool_allocate`
@@ -35,7 +35,7 @@ bool pool_init(struct pool *pool, struct pool_options options);
  */
 attribute_malloc
 attribute_alloc_size(2)
-void *pool_allocate(struct pool *pool, u64 size);
+void *pool_allocate(struct pool *p, u64 sz);
 
 /*!
  * @brief `pool_reset`
@@ -43,13 +43,13 @@ void *pool_allocate(struct pool *pool, u64 size);
  * - Does not free the memory, for that use pool_deinit(p);
  * - Used with small, temporary pools.
  */
-void pool_reset(struct pool *pool);
+void pool_reset(struct pool *p);
 
 /*!
  * @brief `pool_deinit`
  * - Unmaps the address space page mappings
  * - Does not free the pool itself
  */
-void pool_deinit(struct pool *pool);
+void pool_deinit(struct pool *p);
 
 #endif
