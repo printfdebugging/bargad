@@ -26,9 +26,9 @@ enum vertex_attribute
 };
 
 static const char *attributes[] = {
-	[vertex_attribute_position] = "in_vertex_position",
-	[vertex_attribute_color] = "in_vertex_color",
-	[vertex_attribute_uv] = "in_vertex_uv",
+	[vertex_attribute_position] = "position",
+	[vertex_attribute_color] = "color",
+	[vertex_attribute_uv] = "uv",
 };
 
 struct uniform_locations
