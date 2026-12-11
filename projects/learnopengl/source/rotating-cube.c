@@ -33,21 +33,21 @@ static const char *attributes[] = {
 
 struct uniform_locations
 {
-	int T0;
-	int M;
-	int V;
-	int P;
+	i32 T0;
+	i32 M;
+	i32 V;
+	i32 P;
 };
 
 #define version "#version 460 core"
 static const char *vshader[] = { version, vshader_source };
 static const char *fshader[] = { version, fshader_source };
 
-static void window_scroll_callback(GLFWwindow *window, double x, double y);
-static void window_framebuffer_resize_callback(GLFWwindow *window, int32_t width, int32_t height);
-static void window_cursor_position_callback(GLFWwindow *window, double x, double y);
-static void window_key_callback(GLFWwindow *window, int32_t key, int32_t scancode, int32_t action, int32_t mods);
-static void window_error_callback(int code, const char *description);
+static void window_scroll_callback(GLFWwindow *window, f64 x, f64 y);
+static void window_framebuffer_resize_callback(GLFWwindow *window, i32 width, i32 height);
+static void window_cursor_position_callback(GLFWwindow *window, f64 x, f64 y);
+static void window_key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods);
+static void window_error_callback(i32 code, const char *description);
 
 static struct window_options window_options = {
 	.userdata = NULL,
@@ -73,7 +73,7 @@ static struct window_options window_options = {
 };
 
 /* clang-format off */
-static float vertices[] = {
+static f32 vertices[] = {
 	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
 	 0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
 	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
@@ -123,32 +123,32 @@ rotating_cube(int argc, char *argv[])
 {
 	GLFWwindow *window = window_create(window_options);
 
-	uint32_t varray;
+	u32 varray;
 	glGenVertexArrays(1, &varray);
 	glBindVertexArray(varray);
 
-	uint32_t buffer_vertex;
+	u32 buffer_vertex;
 	glGenBuffers(1, &buffer_vertex);
 	glBindBuffer(GL_ARRAY_BUFFER, buffer_vertex);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(vertex_attribute_position, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
-	glVertexAttribPointer(vertex_attribute_uv, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)(3 * sizeof(float)));
+	glVertexAttribPointer(vertex_attribute_position, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)0);
+	glVertexAttribPointer(vertex_attribute_uv, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)(3 * sizeof(f32)));
 	glEnableVertexAttribArray(vertex_attribute_position);
 	glEnableVertexAttribArray(vertex_attribute_uv);
 
-	uint32_t sp = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
+	u32 sp = shCreateProg(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
 	image img = { 0 };
 	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
-	uint64_t imgfmt = image_format_from_channels(img.ch);
+	u64 imgfmt = image_format_from_channels(img.ch);
 
-	uint32_t texture_unit = 0;
+	u32 texture_unit = 0;
 	glActiveTexture(GL_TEXTURE0 + texture_unit);
 
-	uint32_t texture;
+	u32 texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D, 0, (int)imgfmt, img.w, img.h, 0, (uint32_t)imgfmt, GL_UNSIGNED_BYTE, img.data);
+	glTexImage2D(GL_TEXTURE_2D, 0, (i32)imgfmt, img.w, img.h, 0, (u32)imgfmt, GL_UNSIGNED_BYTE, img.data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
@@ -162,7 +162,7 @@ rotating_cube(int argc, char *argv[])
 		.P = shGetLoc(sp, "P"),
 	};
 
-	glProgramUniform1i(sp, locations.T0, (int)texture_unit);
+	glProgramUniform1i(sp, locations.T0, (i32)texture_unit);
 
 	{
 		mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -173,10 +173,10 @@ rotating_cube(int argc, char *argv[])
 
 	{
 		mat4s P = {};
-		float angle = glm_rad(45.0f);
-		float aspect = (float)window_options.properties.width / (float)window_options.properties.height;
-		float near = 0.1f;
-		float far = 100.0f;
+		f32 angle = glm_rad(45.0f);
+		f32 aspect = (f32)window_options.properties.width / (f32)window_options.properties.height;
+		f32 near = 0.1f;
+		f32 far = 100.0f;
 		P = glms_perspective(angle, aspect, near, far);
 		glProgramUniformMatrix4fv(sp, locations.P, 1, GL_FALSE, P.col[0].raw);
 	}
@@ -191,8 +191,8 @@ rotating_cube(int argc, char *argv[])
 
 		{
 			mat4s M = { GLM_MAT4_IDENTITY_INIT };
-			float t = (float)glfwGetTime();
-			float angle = glm_rad(200.0f * t);
+			f32 t = (f32)glfwGetTime();
+			f32 angle = glm_rad(200.0f * t);
 			vec3s axis = { { 1.0f, 1.0f, 0.0f } };
 			M = glms_rotate(M, angle, axis);
 			glProgramUniformMatrix4fv(sp, locations.M, 1, GL_FALSE, M.col[0].raw);
@@ -210,30 +210,30 @@ rotating_cube(int argc, char *argv[])
 }
 
 void
-window_scroll_callback(GLFWwindow *window, double x, double y)
+window_scroll_callback(GLFWwindow *window, f64 x, f64 y)
 {
 }
 
 void
-window_framebuffer_resize_callback(GLFWwindow *window, int32_t width, int32_t height)
+window_framebuffer_resize_callback(GLFWwindow *window, i32 width, i32 height)
 {
 	glViewport(0, 0, width, height);
 }
 
 void
-window_cursor_position_callback(GLFWwindow *window, double x, double y)
+window_cursor_position_callback(GLFWwindow *window, f64 x, f64 y)
 {
 }
 
 void
-window_key_callback(GLFWwindow *window, int32_t key, int32_t scancode, int32_t action, int32_t mods)
+window_key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods)
 {
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
 		glfwSetWindowShouldClose(window, GLFW_TRUE);
 }
 
 void
-window_error_callback(int code, const char *description)
+window_error_callback(i32 code, const char *description)
 {
 	LOG_ERROR("[code: %i], description: %s\n", code, description);
 }
