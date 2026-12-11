@@ -16,7 +16,7 @@ pool_init(struct pool *p, struct pool_options o)
 		return false;
 	}
 
-	if(!is_power_of_two(o.alignment) || !is_power_of_two(o.chunksz))
+	if(!ispowerof2(o.alignment) || !ispowerof2(o.chunksz))
 	{
 		LOG_ERROR("options.alignment %" PRIu64 ", or options.chunksize %" PRIu64 " is not a power of 2\n", o.alignment, o.chunksz);
 		return false;
