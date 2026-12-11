@@ -1,7 +1,7 @@
 #ifndef ENGINE_UNICODE_H
 #define ENGINE_UNICODE_H
 
-#include <stdint.h>
+#include "engine/types.h"
 
 /**!
  * @brief
@@ -9,7 +9,7 @@
  * 	byte sequence, this function returns the number of bytes
  * 	that make up a single unicode codepoint/rune.
  */
-uint8_t uc_utf8_bytelen(uint8_t b);
+u8 uc_utf8_bytelen(u8 b);
 
 /**!
  * @brief
@@ -17,7 +17,7 @@ uint8_t uc_utf8_bytelen(uint8_t b);
  * 	This uses integer comparison to determine the number of bytes,
  * 	see <https://www.rfc-editor.org/info/rfc3629/#section-3>.
  */
-uint8_t uc_rune_bytelen(uint32_t rune);
+u8 uc_rune_bytelen(u32 rune);
 
 /**!
  * @param utf8
@@ -30,7 +30,7 @@ uint8_t uc_rune_bytelen(uint32_t rune);
  * 	Returns the number of runes in the `utf8` encoded text
  * 	stream & `0` on error.
  */
-uint32_t uc_rune_count(uint8_t *utf8, uint32_t bytelen);
+u32 uc_rune_count(u8 *utf8, u32 bytelen);
 
 /**!
  * @param runes
@@ -44,7 +44,7 @@ uint32_t uc_rune_count(uint8_t *utf8, uint32_t bytelen);
  * 	Returns the number of bytes required to encode the
  * 	`runes` stream as `utf8` stream & `0` on error.
  */
-uint32_t uc_byte_count(uint32_t *runes, uint32_t runelen);
+u32 uc_byte_count(u32 *runes, u32 runelen);
 
 /**!
  * @param rune
@@ -60,7 +60,7 @@ uint32_t uc_byte_count(uint32_t *runes, uint32_t runelen);
  * 	A byte array atleast `bytelen` long to store the encoded
  * 	UTF-8 bytes. This is allocated/managed by the caller.
  */
-void uc_utf8_encode(uint32_t rune, uint8_t bytelen, uint8_t *utf8);
+void uc_utf8_encode(u32 rune, u8 bytelen, u8 *utf8);
 
 /**!
  * @brief
@@ -68,7 +68,7 @@ void uc_utf8_encode(uint32_t rune, uint8_t bytelen, uint8_t *utf8);
  * 	sequence `bytelen` bytes long. The caller must ensure
  * 	that `bytelen` is in the range [1,4].
  */
-uint32_t uc_utf8_decode(const uint8_t *utf8, uint8_t bytelen);
+u32 uc_utf8_decode(const u8 *utf8, u8 bytelen);
 
 /**!
  * @param utf8
@@ -90,7 +90,7 @@ uint32_t uc_utf8_decode(const uint8_t *utf8, uint8_t bytelen);
  * @return
  * 	Returns `false` on error and `true` on success;
  */
-bool uc_utf8_decode_stream(uint8_t *utf8, uint32_t bytelen, uint32_t *runes, uint32_t runelen);
+bool uc_utf8_decode_stream(u8 *utf8, u32 bytelen, u32 *runes, u32 runelen);
 
 /**!
  * @param runes
@@ -112,7 +112,7 @@ bool uc_utf8_decode_stream(uint8_t *utf8, uint32_t bytelen, uint32_t *runes, uin
  * @return
  * 	Returns `false` on error and `true` on success;
  */
-bool uc_utf8_encode_stream(uint32_t *runes, uint32_t runelen, uint8_t *utf8);
+bool uc_utf8_encode_stream(u32 *runes, u32 runelen, u8 *utf8);
 
 /**!
  * @brief
@@ -133,7 +133,7 @@ bool uc_utf8_encode_stream(uint32_t *runes, uint32_t runelen, uint8_t *utf8);
  * @return
  * 	Returns `false` on error and `true` on success;
  */
-bool uc_valid_utf8(uint8_t *utf8, uint8_t bytelen);
+bool uc_valid_utf8(u8 *utf8, u8 bytelen);
 
 /**!
  * @brief
@@ -152,6 +152,6 @@ bool uc_valid_utf8(uint8_t *utf8, uint8_t bytelen);
  * 	`bytelen` is equivalent to the return value of `strlen` on
  * 	`utf8`.
  */
-bool uc_valid_utf8_stream(uint8_t *utf8, uint32_t bytelen);
+bool uc_valid_utf8_stream(u8 *utf8, u32 bytelen);
 
 #endif

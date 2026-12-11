@@ -2,20 +2,20 @@
 #define ENGINE_ALLOCATORS_H
 
 #include "engine/features.h"
+#include "engine/types.h"
 
 #include <stddef.h>
-#include <stdint.h>
 
 struct pool
 {
-	uint8_t *beg;
-	uint8_t *cur;
-	uint8_t *end;
+	u8 *beg;
+	u8 *cur;
+	u8 *end;
 	struct pool_options
 	{
-		uint64_t alignment;
-		uint64_t chunksize;
-		uint64_t reserve;
+		u64 alignment;
+		u64 chunksize;
+		u64 reserve;
 	} options;
 };
 
@@ -35,7 +35,7 @@ bool pool_init(struct pool *pool, struct pool_options options);
  */
 attribute_malloc
 attribute_alloc_size(2)
-void *pool_allocate(struct pool *pool, uint64_t size);
+void *pool_allocate(struct pool *pool, u64 size);
 
 /*!
  * @brief `pool_reset`

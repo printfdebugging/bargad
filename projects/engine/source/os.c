@@ -7,9 +7,9 @@
 #include <stdlib.h>
 
 #if defined(__USE_POSIX)
-#	include <unistd.h>
 #	include <sys/mman.h>
 #	include <sys/sysinfo.h>
+#	include <unistd.h>
 #elif defined(_WIN32)
 #	include <memoryapi.h>
 #	include <sysinfoapi.h>
@@ -22,11 +22,11 @@ os_info_log()
 	const char *fmt =
 		"\n"
 		"struct system_info {\n"
-		"▏	uint32_t procs =  %" PRIu32 "\n"
+		"▏	u32 procs =  %" PRIu32 "\n"
 		"▏	struct {\n"
-		"▏	▏	uint64_t total;     = %" PRIu64 " GB\n"
-		"▏	▏	uint64_t free;      = %" PRIu64 " GB\n"
-		"▏	▏	uint64_t page_size; = %" PRIu64 " B\n"
+		"▏	▏	u64 total;     = %" PRIu64 " GB\n"
+		"▏	▏	u64 free;      = %" PRIu64 " GB\n"
+		"▏	▏	u64 page_size; = %" PRIu64 " B\n"
 		"▏	};\n"
 		"};\n";
 
@@ -35,7 +35,7 @@ os_info_log()
 }
 
 void *
-os_malloc(uint64_t size)
+os_malloc(u64 size)
 {
 	return malloc(size);
 }
@@ -51,18 +51,18 @@ os_free(void *chunk)
 struct os_sysinfo
 os_sysinfo(void)
 {
-	uint64_t pages = (uint64_t)sysconf(_SC_PHYS_PAGES);
-	uint64_t page_size = (uint64_t)sysconf(_SC_PAGESIZE);
+	u64 pages = (u64)sysconf(_SC_PHYS_PAGES);
+	u64 page_size = (u64)sysconf(_SC_PAGESIZE);
 
 	struct sysinfo usysinfo = {};
 	sysinfo(&usysinfo);
 
 	struct os_sysinfo info = {
-		.procs = (uint32_t)get_nprocs(),
+		.procs = (u32)get_nprocs(),
 		.memory = {
 			.total = pages * page_size,
 			.free = usysinfo.freeram,
-			.page_size = (uint64_t)getpagesize(),
+			.page_size = (u64)getpagesize(),
 		},
 	};
 
@@ -70,7 +70,7 @@ os_sysinfo(void)
 }
 
 void *
-os_mmap(uint64_t size)
+os_mmap(u64 size)
 {
 	void *chunk = mmap(0, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	if(chunk == MAP_FAILED)
@@ -83,13 +83,13 @@ os_mmap(uint64_t size)
 }
 
 bool
-os_mprotect(void *chunk, uint64_t size)
+os_mprotect(void *chunk, u64 size)
 {
 	return mprotect(chunk, size, PROT_READ | PROT_WRITE) == 0;
 }
 
 void
-os_munmap(void *chunk, uint64_t size)
+os_munmap(void *chunk, u64 size)
 {
 	munmap(chunk, size);
 }
@@ -117,19 +117,19 @@ os_sysinfo(void)
 }
 
 void *
-os_mmap(uint64_t size)
+os_mmap(u64 size)
 {
 	return VirtualAlloc(0, size, MEM_RESERVE, PAGE_READWRITE);
 }
 
 bool
-os_mprotect(void *chunk, uint64_t size)
+os_mprotect(void *chunk, u64 size)
 {
 	return VirtualAlloc(chunk, size, MEM_COMMIT, PAGE_READWRITE);
 }
 
 void
-os_munmap(void *chunk, uint64_t size)
+os_munmap(void *chunk, u64 size)
 {
 	(void)size;
 	VirtualFree(chunk, 0, MEM_RELEASE);

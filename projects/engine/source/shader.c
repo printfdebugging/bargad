@@ -1,17 +1,17 @@
 #include "engine/shader.h"
 #include "engine/logger.h"
 
-uint32_t csp = 0;
+u32 csp = 0;
 
 bool
-shCompileStatus(uint32_t object)
+shCompileStatus(u32 object)
 {
-	int32_t status;
+	i32 status;
 	glGetShaderiv(object, GL_COMPILE_STATUS, &status);
 	if(status)
 		return true;
 
-	int32_t len;
+	i32 len;
 	glGetShaderiv(object, GL_INFO_LOG_LENGTH, &len);
 
 	char log[len];
@@ -21,14 +21,14 @@ shCompileStatus(uint32_t object)
 }
 
 bool
-shLinkStatus(uint32_t sp)
+shLinkStatus(u32 sp)
 {
-	int32_t status;
+	i32 status;
 	glGetProgramiv(sp, GL_LINK_STATUS, &status);
 	if(status)
 		return true;
 
-	int32_t len;
+	i32 len;
 	glGetProgramiv(sp, GL_INFO_LOG_LENGTH, &len);
 
 	char log[len];
@@ -37,10 +37,10 @@ shLinkStatus(uint32_t sp)
 	return false;
 }
 
-uint32_t
-shCompile(uint32_t type, const char **src, int32_t sz)
+u32
+shCompile(u32 type, const char **src, i32 sz)
 {
-	uint32_t sh = glCreateShader(type);
+	u32 sh = glCreateShader(type);
 	glShaderSource(sh, sz, src, NULL);
 	glCompileShader(sh);
 
@@ -53,27 +53,27 @@ shCompile(uint32_t type, const char **src, int32_t sz)
 	return sh;
 }
 
-uint32_t
-shCreateProg(const char **vsrc, int32_t vsz, const char **fsrc, int32_t fsz, const char **attr, uint32_t attrsz)
+u32
+shCreateProg(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char **attr, u32 attrsz)
 {
-	uint32_t v = shCompile(GL_VERTEX_SHADER, vsrc, vsz);
+	u32 v = shCompile(GL_VERTEX_SHADER, vsrc, vsz);
 	if(!v)
 		return 0;
 
-	uint32_t f = shCompile(GL_FRAGMENT_SHADER, fsrc, fsz);
+	u32 f = shCompile(GL_FRAGMENT_SHADER, fsrc, fsz);
 	if(!f)
 	{
 		glDeleteShader(v);
 		return 0;
 	}
 
-	uint32_t sp = glCreateProgram();
+	u32 sp = glCreateProgram();
 	glAttachShader(sp, v);
 	glAttachShader(sp, f);
 
 	if(attr)
 	{
-		for(uint32_t i = 0; i < attrsz; ++i)
+		for(u32 i = 0; i < attrsz; ++i)
 			glBindAttribLocation(sp, i, attr[i]);
 	}
 
@@ -91,7 +91,7 @@ shCreateProg(const char **vsrc, int32_t vsz, const char **fsrc, int32_t fsz, con
 }
 
 void
-shDestroyProg(uint32_t sp)
+shDestroyProg(u32 sp)
 {
 	glDeleteProgram(sp);
 }

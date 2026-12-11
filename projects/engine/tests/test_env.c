@@ -29,7 +29,7 @@ dummy_text_env_strdup(__env)
 		return false;
 	}
 
-	uint64_t length = strlen(dummy_text);
+	u64 length = strlen(dummy_text);
 	if(length == 0 || dummy_text_duplicate[length] != '\0')
 	{
 		LOG_ERROR("Got a non-null terminated string from env_strdup\n");

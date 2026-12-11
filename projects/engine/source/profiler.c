@@ -3,8 +3,8 @@
 
 static struct profiler_slot *profiler_slots = NULL;
 
-static double profiler_start_ms = 0;
-static long profiler_frame_count = 0;
+static f64 profiler_start_ms = 0;
+static i64 profiler_frame_count = 0;
 
 #define NL "\n"
 
@@ -26,7 +26,7 @@ static const char profiler_report_footer[] =
 #undef NL
 
 void
-profiler_add(struct profiler_slot *slot, double ms_elapsed)
+profiler_add(struct profiler_slot *slot, f64 ms_elapsed)
 {
 	if(slot->call_count == 0)
 	{
@@ -60,12 +60,12 @@ profiler_report(void)
 		return;
 	}
 
-	double frame_ms = (profiler_now_ms() - profiler_start_ms) / (double)profiler_frame_count;
+	f64 frame_ms = (profiler_now_ms() - profiler_start_ms) / (f64)profiler_frame_count;
 	printf(profiler_report_header, frame_ms, 1000.0 / frame_ms, profiler_frame_count);
 
 	for(struct profiler_slot *slot = profiler_slots; slot; slot = slot->next)
 	{
-		double ms_per_frame = slot->ms.total / (double)profiler_frame_count;
+		f64 ms_per_frame = slot->ms.total / (f64)profiler_frame_count;
 		printf(profiler_report_row, slot->name, ms_per_frame, ms_per_frame / frame_ms * 100.0, slot->ms.max, slot->call_count);
 	}
 

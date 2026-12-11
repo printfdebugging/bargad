@@ -51,11 +51,11 @@ pool_init(struct pool *pool, struct pool_options options)
 }
 
 void *
-pool_allocate(struct pool *pool, uint64_t size)
+pool_allocate(struct pool *pool, u64 size)
 {
-	uint64_t committed = (uint64_t)(pool->end - pool->beg);
-	uint64_t used = (uint64_t)(pool->cur - pool->beg);
-	uint64_t available = committed - used;
+	u64 committed = (u64)(pool->end - pool->beg);
+	u64 used = (u64)(pool->cur - pool->beg);
+	u64 available = committed - used;
 
 	if(size < available)
 	{
@@ -64,8 +64,8 @@ pool_allocate(struct pool *pool, uint64_t size)
 		return chunk;
 	}
 
-	uint64_t needed = size - available + pool->options.chunksize;
-	uint64_t remaining = pool->options.reserve - committed;
+	u64 needed = size - available + pool->options.chunksize;
+	u64 remaining = pool->options.reserve - committed;
 
 	if(remaining < needed)
 		LOG_FATAL("the reserves can't fulfill this request\n");

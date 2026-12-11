@@ -15,7 +15,7 @@ static void window_setup_callbacks(GLFWwindow *window, struct window_options opt
 static void window_set_hints(struct window_options options);
 
 #if defined(DEBUG)
-static void opengl_debug_callback(uint32_t source, uint32_t type, uint32_t id, uint32_t severity, int32_t length, const char *message, const void *user_param);
+static void opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param);
 static void window_setup_debug_callback();
 #endif
 
@@ -60,7 +60,7 @@ window_create(struct window_options opts)
 }
 
 void
-window_get_bounds(GLFWwindow *window, int *width, int *height)
+window_get_bounds(GLFWwindow *window, i32 *width, i32 *height)
 {
 	if(!window)
 	{
@@ -125,7 +125,7 @@ window_set_hints(struct window_options options)
 static void
 window_setup_debug_callback()
 {
-	int32_t context_flags;
+	i32 context_flags;
 	glGetIntegerv(GL_CONTEXT_FLAGS, &context_flags);
 	if(context_flags & GL_CONTEXT_FLAG_DEBUG_BIT)
 	{
@@ -137,7 +137,7 @@ window_setup_debug_callback()
 }
 
 static void
-opengl_debug_callback(uint32_t source, uint32_t type, uint32_t id, uint32_t severity, int32_t length, const char *message, const void *user_param)
+opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param)
 {
 	const char *debug_source;
 	switch(source)

@@ -1,18 +1,20 @@
 #ifndef ENGINE_PROFILER_H
 #define ENGINE_PROFILER_H
 
+#include "engine/types.h"
+
 #include <time.h>
 
 #define __profiler_concat_tokens(a, b) a##b
 #define __profiler_concat(a, b)        __profiler_concat_tokens(a, b)
 #define __profiler_slot_name           __profiler_concat(profiler_slot_, __LINE__)
 
-static inline double
+static inline f64
 profiler_now_ms(void)
 {
 	struct timespec now;
 	timespec_get(&now, TIME_UTC);
-	return ((double)now.tv_sec * 1e3) + ((double)now.tv_nsec / 1e6);
+	return ((f64)now.tv_sec * 1e3) + ((f64)now.tv_nsec / 1e6);
 }
 
 /*!
@@ -28,7 +30,7 @@ profiler_now_ms(void)
 		.line = __LINE__, \
 		.ms.limit = (max_allowed_ms) \
 	}; \
-	for(double start = profiler_now_ms(), elapsed = -1; elapsed < 0; elapsed = profiler_now_ms() - start, profiler_add(&__profiler_slot_name, elapsed))
+	for(f64 start = profiler_now_ms(), elapsed = -1; elapsed < 0; elapsed = profiler_now_ms() - start, profiler_add(&__profiler_slot_name, elapsed))
 
 /*!
  * @brief `profiler_profile`
@@ -40,20 +42,20 @@ struct profiler_slot
 {
 	const char *name;
 	const char *file;
-	const int line;
+	const i32 line;
 
 	struct
 	{
-		double limit;
-		double total;
-		double max;
+		f64 limit;
+		f64 total;
+		f64 max;
 	} ms;
 
-	long call_count;
+	i64 call_count;
 	struct profiler_slot *next;
 };
 
-void profiler_add(struct profiler_slot *slot, double elapsed_ms);
+void profiler_add(struct profiler_slot *slot, f64 elapsed_ms);
 void profiler_frame(void);
 void profiler_report(void);
 

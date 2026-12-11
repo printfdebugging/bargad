@@ -31,8 +31,8 @@
  */
 #define byte_in_range(byte, low, high) ((low <= byte && byte <= high))
 
-uint8_t
-uc_utf8_bytelen(uint8_t b)
+u8
+uc_utf8_bytelen(u8 b)
 {
 	if((b & 0b11111000) == b4)
 		return 4;
@@ -45,8 +45,8 @@ uc_utf8_bytelen(uint8_t b)
 	return 0;
 }
 
-uint8_t
-uc_rune_bytelen(uint32_t rune)
+u8
+uc_rune_bytelen(u32 rune)
 {
 	if(rune < 0x0000007F)
 		return 1;
@@ -60,11 +60,11 @@ uc_rune_bytelen(uint32_t rune)
 }
 
 void
-uc_utf8_encode(uint32_t rune, uint8_t bytelen, uint8_t *utf8)
+uc_utf8_encode(u32 rune, u8 bytelen, u8 *utf8)
 {
 	if(bytelen == 1)
 	{
-		utf8[0] = (uint8_t)rune;
+		utf8[0] = (u8)rune;
 	}
 	else if(bytelen == 2)
 	{
@@ -86,15 +86,15 @@ uc_utf8_encode(uint32_t rune, uint8_t bytelen, uint8_t *utf8)
 	}
 }
 
-uint32_t
-uc_utf8_decode(const uint8_t *utf8, uint8_t bytelen)
+u32
+uc_utf8_decode(const u8 *utf8, u8 bytelen)
 {
-	uint32_t rune = 0;
+	u32 rune = 0;
 	switch(bytelen)
 	{
 		case 4:
 		{
-			rune |= (uint32_t)((utf8[0] & mask4) << 18 |
+			rune |= (u32)((utf8[0] & mask4) << 18 |
 				(utf8[1] & maskx) << 12 |
 				(utf8[2] & maskx) << 6 |
 				(utf8[3] & maskx));
@@ -102,20 +102,20 @@ uc_utf8_decode(const uint8_t *utf8, uint8_t bytelen)
 		break;
 		case 3:
 		{
-			rune |= (uint32_t)((utf8[0] & mask3) << 12 |
+			rune |= (u32)((utf8[0] & mask3) << 12 |
 				(utf8[1] & maskx) << 6 |
 				(utf8[2] & maskx));
 		}
 		break;
 		case 2:
 		{
-			rune |= (uint32_t)((utf8[0] & mask2) << 6 |
+			rune |= (u32)((utf8[0] & mask2) << 6 |
 				(utf8[1] & maskx));
 		}
 		break;
 		case 1:
 		{
-			rune |= ((uint32_t)utf8[0]);
+			rune |= ((u32)utf8[0]);
 		}
 		break;
 	}
@@ -123,12 +123,12 @@ uc_utf8_decode(const uint8_t *utf8, uint8_t bytelen)
 	return rune;
 }
 
-uint32_t
-uc_rune_count(uint8_t *utf8, uint32_t bytelen)
+u32
+uc_rune_count(u8 *utf8, u32 bytelen)
 {
-	uint32_t runelen = 0;
-	uint8_t byteseqlen = 0;
-	for(uint32_t index = 0; index < bytelen; index += byteseqlen, ++runelen)
+	u32 runelen = 0;
+	u8 byteseqlen = 0;
+	for(u32 index = 0; index < bytelen; index += byteseqlen, ++runelen)
 	{
 		if((byteseqlen = uc_utf8_bytelen(utf8[index])) == 0)
 			return 0;
@@ -140,21 +140,21 @@ uc_rune_count(uint8_t *utf8, uint32_t bytelen)
 	return runelen;
 }
 
-uint32_t
-uc_byte_count(uint32_t *rune, uint32_t runelen)
+u32
+uc_byte_count(u32 *rune, u32 runelen)
 {
-	uint32_t bytecount = 0;
-	for(uint32_t runeidx = 0, bytelen = 0; runeidx < runelen; bytecount += bytelen, ++runeidx)
+	u32 bytecount = 0;
+	for(u32 runeidx = 0, bytelen = 0; runeidx < runelen; bytecount += bytelen, ++runeidx)
 		if((bytelen = uc_rune_bytelen(rune[runeidx])) == 0)
 			return 0;
 	return bytecount;
 }
 
 bool
-uc_utf8_decode_stream(uint8_t *utf8, uint32_t bytelen, uint32_t *runes, uint32_t runelen)
+uc_utf8_decode_stream(u8 *utf8, u32 bytelen, u32 *runes, u32 runelen)
 {
-	uint8_t byteseqlen = 0;
-	for(uint32_t runeidx = 0, byteidx = 0; runeidx < runelen; ++runeidx, byteidx += byteseqlen)
+	u8 byteseqlen = 0;
+	for(u32 runeidx = 0, byteidx = 0; runeidx < runelen; ++runeidx, byteidx += byteseqlen)
 	{
 		if((byteseqlen = uc_utf8_bytelen(utf8[byteidx])) == 0)
 			return false;
@@ -168,10 +168,10 @@ uc_utf8_decode_stream(uint8_t *utf8, uint32_t bytelen, uint32_t *runes, uint32_t
 }
 
 bool
-uc_utf8_encode_stream(uint32_t *runes, uint32_t runelen, uint8_t *utf8)
+uc_utf8_encode_stream(u32 *runes, u32 runelen, u8 *utf8)
 {
-	uint8_t byteseqlen = 0;
-	for(uint32_t runeidx = 0, byteidx = 0; runeidx < runelen; ++runeidx, byteidx += byteseqlen)
+	u8 byteseqlen = 0;
+	for(u32 runeidx = 0, byteidx = 0; runeidx < runelen; ++runeidx, byteidx += byteseqlen)
 	{
 		if((byteseqlen = uc_rune_bytelen(runes[runeidx])) == 0)
 			return false;
@@ -198,7 +198,7 @@ uc_utf8_encode_stream(uint32_t *runes, uint32_t runelen, uint8_t *utf8)
  * +---------------------+-------------+-------------+------------+------------+
  */
 bool
-uc_valid_utf8(uint8_t *utf8, uint8_t bytelen)
+uc_valid_utf8(u8 *utf8, u8 bytelen)
 {
 	switch(bytelen)
 	{
@@ -222,10 +222,10 @@ uc_valid_utf8(uint8_t *utf8, uint8_t bytelen)
 }
 
 bool
-uc_valid_utf8_stream(uint8_t *utf8, uint32_t bytelen)
+uc_valid_utf8_stream(u8 *utf8, u32 bytelen)
 {
-	uint8_t byteseqlen = 0;
-	for(uint32_t byteidx = 0; byteidx < bytelen; byteidx += byteseqlen)
+	u8 byteseqlen = 0;
+	for(u32 byteidx = 0; byteidx < bytelen; byteidx += byteseqlen)
 	{
 		if((byteseqlen = uc_utf8_bytelen(utf8[byteidx])) == 0)
 			return false;

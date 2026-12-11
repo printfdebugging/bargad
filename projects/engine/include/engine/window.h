@@ -1,6 +1,8 @@
 #ifndef ENGINE_WINDOW_H
 #define ENGINE_WINDOW_H
 
+#include "engine/types.h"
+
 #include "glad/glad.h"
 
 #include "GLFW/glfw3.h"
@@ -11,8 +13,8 @@ struct window_options
 {
 	struct window_properties
 	{
-		int32_t width;
-		int32_t height;
+		i32 width;
+		i32 height;
 		const char *title;
 	} properties;
 
@@ -31,7 +33,7 @@ struct window_options
 		bool scalable;
 		bool decorated;
 		bool transparent;
-		int32_t samples;
+		i32 samples;
 	} attributes;
 
 	struct window_userdata *userdata;
@@ -40,7 +42,7 @@ struct window_options
 GLFWwindow *window_create(struct window_options opts);
 
 void window_destroy(GLFWwindow *window);
-void window_get_bounds(GLFWwindow *window, int *width, int *height);
+void window_get_bounds(GLFWwindow *window, i32 *width, i32 *height);
 void window_swap_buffers(GLFWwindow *window);
 void window_poll_events();
 

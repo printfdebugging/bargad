@@ -2,18 +2,17 @@
 #define ENGINE_SHADER_H
 
 #include "engine/logger.h"
-
-#include <stdint.h>
+#include "engine/types.h"
 
 #include "glad/glad.h"
 
-uint32_t shCreateProg(const char **vs, int32_t vsz, const char **fs, int32_t fsz, const char **attr, uint32_t attrsz);
-void shDestroyProg(uint32_t program);
+u32 shCreateProg(const char **vs, i32 vsz, const char **fs, i32 fsz, const char **attr, u32 attrsz);
+void shDestroyProg(u32 program);
 
 static inline void
-shUseProg(uint32_t sp)
+shUseProg(u32 sp)
 {
-	extern uint32_t csp;
+	extern u32 csp;
 	if(sp != csp)
 	{
 		glUseProgram(sp);
@@ -21,10 +20,10 @@ shUseProg(uint32_t sp)
 	}
 }
 
-static inline int
-shGetLoc(uint32_t sp, const char *u)
+static inline i32
+shGetLoc(u32 sp, const char *u)
 {
-	int loc = glGetUniformLocation(sp, u);
+	i32 loc = glGetUniformLocation(sp, u);
 	if(loc == -1)
 		LOG_FATAL("Got invalid shader location for %s\n", u);
 	return loc;

@@ -2,23 +2,23 @@
 #define ENGINE_IMAGE_H
 
 #include "engine/logger.h"
+#include "engine/types.h"
 
 #include "glad/glad.h"
 #include "stb_image.h"
 
 #include <inttypes.h>
-#include <stdint.h>
 
 struct image
 {
-	int w, h, ch, sz;
+	i32 w, h, ch, sz;
 	void *data;
 };
 
 typedef struct image image;
 
-static inline uint64_t
-image_format_from_channels(int ch)
+static inline u64
+image_format_from_channels(i32 ch)
 {
 	switch(ch)
 	{
