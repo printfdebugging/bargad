@@ -1,3 +1,4 @@
+#include "engine/features.h"
 #include "engine/image.h"
 #include "engine/logger.h"
 #include "engine/macros.h"
@@ -173,11 +174,12 @@ rotating_cube(int argc, char *argv[])
 
 	{
 		mat4s P = {};
-		f32 angle = glm_rad(45.0f);
-		f32 aspect = (f32)window_options.properties.width / (f32)window_options.properties.height;
-		f32 near = 0.1f;
+		attribute_maybe_unused f32 angle = glm_rad(45.0f);
+		attribute_maybe_unused f32 aspect = (f32)window_options.properties.width / (f32)window_options.properties.height;
+		f32 near = 10.f;
 		f32 far = 100.0f;
-		P = glms_perspective(angle, aspect, near, far);
+		// P = glms_perspective(angle, aspect, near, far);
+		P = glms_ortho(-600, 600, -300, 300, near, far);
 		glProgramUniformMatrix4fv(sp, locations.P, 1, GL_FALSE, P.col[0].raw);
 	}
 
@@ -194,7 +196,9 @@ rotating_cube(int argc, char *argv[])
 			f32 t = (f32)glfwGetTime();
 			f32 angle = glm_rad(200.0f * t);
 			vec3s axis = { { 1.0f, 1.0f, 0.0f } };
+			vec3s scale = { { 100.0f, 100.0f, 100.0f } };
 			M = glms_rotate(M, angle, axis);
+			M = glms_scale(M, scale);
 			glProgramUniformMatrix4fv(sp, locations.M, 1, GL_FALSE, M.col[0].raw);
 		}
 
