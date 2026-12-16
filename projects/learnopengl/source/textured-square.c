@@ -33,10 +33,10 @@ static const char *attributes[] = {
 static const char *vshader[] = { version, vshader_source };
 static const char *fshader[] = { version, fshader_source };
 
-static void window_scroll_callback(GLFWwindow *window, f64 x, f64 y);
-static void window_framebuffer_resize_callback(GLFWwindow *window, i32 width, i32 height);
-static void window_cursor_position_callback(GLFWwindow *window, f64 x, f64 y);
-static void window_key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods);
+static void window_scroll_callback(GLFWwindow *w, f64 x, f64 y);
+static void window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height);
+static void window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y);
+static void window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
 static void window_error_callback(int code, const char *description);
 
 static struct window_options window_options = {
@@ -93,7 +93,7 @@ u32 indices[] = {
 int
 textured_square(int argc, char *argv[])
 {
-	GLFWwindow *window = window_create(window_options);
+	GLFWwindow *w = window_create(window_options);
 
 	u32 varray;
 	glGenVertexArrays(1, &varray);
@@ -150,41 +150,41 @@ textured_square(int argc, char *argv[])
 	glClearColor(HexRGBA(0X00212bFF));
 	glUseProgram(program);
 
-	while(!glfwWindowShouldClose(window))
+	while(!glfwWindowShouldClose(w))
 	{
 		window_poll_events();
 		glClear(GL_COLOR_BUFFER_BIT);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-		window_swap_buffers(window);
+		window_swap_buffers(w);
 	}
 
 	image_deinit(&image);
-	window_destroy(window);
+	window_destroy(w);
 	glfwTerminate();
 	return EXIT_SUCCESS;
 }
 
 void
-window_scroll_callback(GLFWwindow *window, f64 x, f64 y)
+window_scroll_callback(GLFWwindow *w, f64 x, f64 y)
 {
 }
 
 void
-window_framebuffer_resize_callback(GLFWwindow *window, i32 width, i32 height)
+window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height)
 {
 	glViewport(0, 0, width, height);
 }
 
 void
-window_cursor_position_callback(GLFWwindow *window, f64 x, f64 y)
+window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 {
 }
 
 void
-window_key_callback(GLFWwindow *window, i32 key, i32 scancode, i32 action, i32 mods)
+window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
-		glfwSetWindowShouldClose(window, GLFW_TRUE);
+		glfwSetWindowShouldClose(w, GLFW_TRUE);
 }
 
 void
