@@ -45,6 +45,6 @@ void window_destroy(GLFWwindow *w);
 void window_get_bounds(GLFWwindow *w, i32 *width, i32 *height);
 void window_swap_buffers(GLFWwindow *w);
 void window_poll_events();
-void window_setup_callbacks(GLFWwindow *w, struct window_options wo);
+void window_setup_callbacks(GLFWwindow *w, struct window_callbacks wc);
 
 #endif

@@ -51,7 +51,7 @@ window_create(struct window_options wo)
 	DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &value, sizeof(value));
 #	endif
 
-	window_setup_callbacks(w, wo);
+	window_setup_callbacks(w, wo.callbacks);
 	glfwSetWindowUserPointer(w, wo.userdata);
 
 	return w;
@@ -88,13 +88,13 @@ window_swap_buffers(GLFWwindow *w)
 }
 
 void
-window_setup_callbacks(GLFWwindow *w, struct window_options wo)
+window_setup_callbacks(GLFWwindow *w, struct window_callbacks wc)
 {
-	glfwSetCursorPosCallback(w, wo.callbacks.cursor_position);
-	glfwSetScrollCallback(w, wo.callbacks.scroll);
-	glfwSetFramebufferSizeCallback(w, wo.callbacks.framebuffer_resize);
-	glfwSetKeyCallback(w, wo.callbacks.key);
-	glfwSetErrorCallback(wo.callbacks.error);
+	glfwSetCursorPosCallback(w, wc.cursor_position);
+	glfwSetScrollCallback(w, wc.scroll);
+	glfwSetFramebufferSizeCallback(w, wc.framebuffer_resize);
+	glfwSetKeyCallback(w, wc.key);
+	glfwSetErrorCallback(wc.error);
 
 #if defined(DEBUG)
 	window_setup_debug_callback();
