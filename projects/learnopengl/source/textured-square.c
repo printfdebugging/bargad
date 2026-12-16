@@ -110,7 +110,7 @@ textured_square(GLFWwindow *w)
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer_indices);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-	u32 program = shader_create_program(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
+	u32 sp = shader_create_program(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
 	image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
@@ -129,11 +129,11 @@ textured_square(GLFWwindow *w)
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	i32 T0 = shader_get_location(program, "T0");
-	glProgramUniform1i(program, T0, (i32)texture_unit);
+	i32 T0 = shader_get_location(sp, "T0");
+	glProgramUniform1i(sp, T0, (i32)texture_unit);
 
 	glClearColor(HexRGBA(0X00212bFF));
-	glUseProgram(program);
+	glUseProgram(sp);
 
 	while(!glfwWindowShouldClose(w))
 	{
@@ -143,7 +143,7 @@ textured_square(GLFWwindow *w)
 		window_swap_buffers(w);
 	}
 
-	shader_destroy_program(program);
+	shader_destroy_program(sp);
 	image_deinit(&image);
 	return EXIT_SUCCESS;
 }
