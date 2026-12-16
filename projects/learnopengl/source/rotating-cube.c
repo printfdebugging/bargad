@@ -1,3 +1,5 @@
+#include "common.h"
+
 #include "engine/features.h"
 #include "engine/image.h"
 #include "engine/logger.h"
@@ -104,10 +106,10 @@ static f32 vertices[] = {
 };
 /* clang-format on */
 
-int
-rotating_cube(GLFWwindow *w)
+void
+rotating_cube()
 {
-	window_setup_callbacks(w, cb);
+	window_setup_callbacks(W, cb);
 
 	u32 varray;
 	glGenVertexArrays(1, &varray);
@@ -158,7 +160,7 @@ rotating_cube(GLFWwindow *w)
 	}
 
 	i32 width, height;
-	window_get_bounds(w, &width, &height);
+	window_get_bounds(W, &width, &height);
 	{
 		mat4s P = {};
 		attribute_maybe_unused f32 angle = glm_rad(45.0f);
@@ -174,7 +176,7 @@ rotating_cube(GLFWwindow *w)
 	glClearColor(HexRGBA(0X00212bFF));
 	glUseProgram(sp);
 
-	while(!glfwWindowShouldClose(w))
+	while(!glfwWindowShouldClose(W))
 	{
 		window_poll_events();
 
@@ -191,12 +193,11 @@ rotating_cube(GLFWwindow *w)
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
-		window_swap_buffers(w);
+		window_swap_buffers(W);
 	}
 
 	shader_destroy_program(sp);
 	image_deinit(&img);
-	return EXIT_SUCCESS;
 }
 
 void

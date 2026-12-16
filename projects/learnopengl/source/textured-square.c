@@ -1,8 +1,9 @@
+#include "common.h"
+
 #include "engine/image.h"
 #include "engine/logger.h"
 #include "engine/macros.h"
 #include "engine/shader.h"
-#include "engine/window.h"
 
 #include <stdlib.h>
 
@@ -75,10 +76,10 @@ u32 indices[] = {
 };
 /* clang-format on */
 
-int
-textured_square(GLFWwindow *w)
+void
+textured_square()
 {
-	window_setup_callbacks(w, cb);
+	window_setup_callbacks(W, cb);
 
 	u32 varray;
 	glGenVertexArrays(1, &varray);
@@ -135,17 +136,16 @@ textured_square(GLFWwindow *w)
 	glClearColor(HexRGBA(0X00212bFF));
 	glUseProgram(sp);
 
-	while(!glfwWindowShouldClose(w))
+	while(!glfwWindowShouldClose(W))
 	{
 		window_poll_events();
 		glClear(GL_COLOR_BUFFER_BIT);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-		window_swap_buffers(w);
+		window_swap_buffers(W);
 	}
 
 	shader_destroy_program(sp);
 	image_deinit(&image);
-	return EXIT_SUCCESS;
 }
 
 void

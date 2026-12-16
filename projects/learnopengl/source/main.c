@@ -1,7 +1,4 @@
-#include "engine/window.h"
-
-int textured_square(GLFWwindow *w);
-int rotating_cube(GLFWwindow *w);
+#include "common.h"
 
 enum prog
 {
@@ -27,16 +24,18 @@ static struct window_options wo = {
 	},
 };
 
+GLFWwindow *W;
+
 int
 main(int argc, char *argv[])
 {
-	GLFWwindow *w = window_create(wo);
+	W = window_create(wo);
 	switch(p)
 	{
-		case prog_textured_square: return textured_square(w);
-		case prog_rotating_cube:   return rotating_cube(w);
+		case prog_textured_square: textured_square();
+		case prog_rotating_cube:   rotating_cube();
 	}
 
-	window_destroy(w);
+	window_destroy(W);
 	glfwTerminate();
 }
