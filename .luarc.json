@@ -16,5 +16,6 @@
 
 	"diagnostics": {
 		"globals": []
-	}
+	},
+	"diagnostics.disable": ["lowercase-global", "undefined-global"]
 }
