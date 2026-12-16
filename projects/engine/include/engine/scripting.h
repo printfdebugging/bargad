@@ -25,7 +25,7 @@ LuaDeInit(lua_State *L)
 }
 
 inline static bool
-LuaReloadFile(lua_State *L, const char *path)
+LuaLoadFile(lua_State *L, const char *path)
 {
 	if(luaL_dofile(L, path) == LUA_OK)
 		return true;
