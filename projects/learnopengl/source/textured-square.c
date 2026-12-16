@@ -40,6 +40,16 @@ static void window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y);
 static void window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
 static void window_error_callback(int code, const char *description);
 
+static void
+LoadConfig()
+{
+	if(!LuaLoadFile(L, __FILE__ ".lua"))
+	{
+		LOG_WARNING("Failed to load config %s\n", __FILE__ ".lua");
+		return;
+	}
+}
+
 static struct window_callbacks cb = {
 	.cursor_position = window_cursor_position_callback,
 	.scroll = window_scroll_callback,
@@ -77,9 +87,10 @@ u32 indices[] = {
 /* clang-format on */
 
 void
-textured_square()
+main_TexturedSquare()
 {
 	window_setup_callbacks(W, cb);
+	LoadConfig();
 
 	u32 varray;
 	glGenVertexArrays(1, &varray);
@@ -138,6 +149,9 @@ textured_square()
 
 	while(!glfwWindowShouldClose(W))
 	{
+		if(fullreload)
+			break;
+
 		window_poll_events();
 		glClear(GL_COLOR_BUFFER_BIT);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
@@ -167,8 +181,9 @@ window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 void
 window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
-	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
-		glfwSetWindowShouldClose(w, GLFW_TRUE);
+	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
+		LoadConfig();
+	window_key_callback_shared(w, key, scancode, action, mods);
 }
 
 void
