@@ -11,7 +11,6 @@
 static bool windows_get_dark_mode();
 #endif
 
-static void window_setup_callbacks(GLFWwindow *window, struct window_options options);
 static void window_set_hints(struct window_options options);
 
 #if defined(DEBUG)
@@ -88,7 +87,7 @@ window_swap_buffers(GLFWwindow *window)
 	glfwSwapBuffers(window);
 }
 
-static void
+void
 window_setup_callbacks(GLFWwindow *window, struct window_options options)
 {
 	glfwSetCursorPosCallback(window, options.callbacks.cursor_position);
