@@ -50,27 +50,12 @@ static void window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y);
 static void window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
 static void window_error_callback(int code, const char *description);
 
-static struct window_options window_options = {
-	.userdata = NULL,
-	.properties = (struct window_properties) {
-		.width = 1200,
-		.height = 600,
-		.title = "GLFWwindow",
-	},
-	.callbacks = (struct window_callbacks) {
-		.cursor_position = window_cursor_position_callback,
-		.scroll = window_scroll_callback,
-		.framebuffer_resize = window_framebuffer_resize_callback,
-		.key = window_key_callback,
-		.error = window_error_callback,
-	},
-	.attributes = (struct window_attributes) {
-		.resizable = false,
-		.scalable = true,
-		.decorated = true,
-		.transparent = false,
-		.samples = 4,
-	},
+static struct window_callbacks cb = {
+	.cursor_position = window_cursor_position_callback,
+	.scroll = window_scroll_callback,
+	.framebuffer_resize = window_framebuffer_resize_callback,
+	.key = window_key_callback,
+	.error = window_error_callback,
 };
 
 /* clang-format off */
@@ -120,9 +105,9 @@ static f32 vertices[] = {
 /* clang-format on */
 
 int
-rotating_cube(int argc, char *argv[])
+rotating_cube(GLFWwindow *w)
 {
-	GLFWwindow *w = window_create(window_options);
+	window_setup_callbacks(w, cb);
 
 	u32 varray;
 	glGenVertexArrays(1, &varray);
@@ -172,10 +157,12 @@ rotating_cube(int argc, char *argv[])
 		glProgramUniformMatrix4fv(sp, locations.V, 1, GL_FALSE, V.col[0].raw);
 	}
 
+	i32 width, height;
+	window_get_bounds(w, &width, &height);
 	{
 		mat4s P = {};
 		attribute_maybe_unused f32 angle = glm_rad(45.0f);
-		attribute_maybe_unused f32 aspect = (f32)window_options.properties.width / (f32)window_options.properties.height;
+		attribute_maybe_unused f32 aspect = (f32)width / (f32)height;
 		f32 near = 10.f;
 		f32 far = 100.0f;
 		// P = glms_perspective(angle, aspect, near, far);
@@ -208,8 +195,6 @@ rotating_cube(int argc, char *argv[])
 	}
 
 	image_deinit(&img);
-	window_destroy(w);
-	glfwTerminate();
 	return EXIT_SUCCESS;
 }
 

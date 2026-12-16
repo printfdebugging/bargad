@@ -39,27 +39,12 @@ static void window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y);
 static void window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
 static void window_error_callback(int code, const char *description);
 
-static struct window_options window_options = {
-	.userdata = NULL,
-	.properties = (struct window_properties) {
-		.width = 1200,
-		.height = 600,
-		.title = "GLFWwindow",
-	},
-	.callbacks = (struct window_callbacks) {
-		.cursor_position = window_cursor_position_callback,
-		.scroll = window_scroll_callback,
-		.framebuffer_resize = window_framebuffer_resize_callback,
-		.key = window_key_callback,
-		.error = window_error_callback,
-	},
-	.attributes = (struct window_attributes) {
-		.resizable = false,
-		.scalable = true,
-		.decorated = true,
-		.transparent = false,
-		.samples = 4,
-	},
+static struct window_callbacks cb = {
+	.cursor_position = window_cursor_position_callback,
+	.scroll = window_scroll_callback,
+	.framebuffer_resize = window_framebuffer_resize_callback,
+	.key = window_key_callback,
+	.error = window_error_callback,
 };
 
 /* clang-format off */
@@ -91,9 +76,9 @@ u32 indices[] = {
 /* clang-format on */
 
 int
-textured_square(int argc, char *argv[])
+textured_square(GLFWwindow *w)
 {
-	GLFWwindow *w = window_create(window_options);
+	window_setup_callbacks(w, cb);
 
 	u32 varray;
 	glGenVertexArrays(1, &varray);
@@ -159,8 +144,6 @@ textured_square(int argc, char *argv[])
 	}
 
 	image_deinit(&image);
-	window_destroy(w);
-	glfwTerminate();
 	return EXIT_SUCCESS;
 }
 
