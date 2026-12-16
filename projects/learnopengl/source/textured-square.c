@@ -143,6 +143,7 @@ textured_square(GLFWwindow *w)
 		window_swap_buffers(w);
 	}
 
+	shader_destroy_program(program);
 	image_deinit(&image);
 	return EXIT_SUCCESS;
 }

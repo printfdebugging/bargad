@@ -194,6 +194,7 @@ rotating_cube(GLFWwindow *w)
 		window_swap_buffers(w);
 	}
 
+	shader_destroy_program(sp);
 	image_deinit(&img);
 	return EXIT_SUCCESS;
 }
