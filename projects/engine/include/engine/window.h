@@ -39,12 +39,12 @@ struct window_options
 	struct window_userdata *userdata;
 };
 
-GLFWwindow *window_create(struct window_options opts);
+GLFWwindow *window_create(struct window_options wo);
 
-void window_destroy(GLFWwindow *window);
-void window_get_bounds(GLFWwindow *window, i32 *width, i32 *height);
-void window_swap_buffers(GLFWwindow *window);
+void window_destroy(GLFWwindow *w);
+void window_get_bounds(GLFWwindow *w, i32 *width, i32 *height);
+void window_swap_buffers(GLFWwindow *w);
 void window_poll_events();
-void window_setup_callbacks(GLFWwindow *window, struct window_options options);
+void window_setup_callbacks(GLFWwindow *w, struct window_options wo);
 
 #endif

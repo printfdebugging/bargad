@@ -11,7 +11,7 @@
 static bool windows_get_dark_mode();
 #endif
 
-static void window_set_hints(struct window_options options);
+static void window_set_hints(struct window_options wo);
 
 #if defined(DEBUG)
 static void opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param);
@@ -19,7 +19,7 @@ static void window_setup_debug_callback();
 #endif
 
 GLFWwindow *
-window_create(struct window_options opts)
+window_create(struct window_options wo)
 {
 #if defined(__APPLE__)
 	LOG_ERROR("We do not support APPLE as APPLE doesn't support OpenGL 4.6\n");
@@ -31,48 +31,48 @@ window_create(struct window_options opts)
 		return NULL;
 	}
 
-	window_set_hints(opts);
+	window_set_hints(wo);
 
-	GLFWwindow *window = glfwCreateWindow(opts.properties.width, opts.properties.height, opts.properties.title, NULL, NULL);
-	if(!window)
+	GLFWwindow *w = glfwCreateWindow(wo.properties.width, wo.properties.height, wo.properties.title, NULL, NULL);
+	if(!w)
 	{
 		glfwTerminate();
 		return NULL;
 	}
 
-	glfwMakeContextCurrent(window);
+	glfwMakeContextCurrent(w);
 	gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	glfwSetInputMode(w, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	glfwSwapInterval(1);
 
 #	if defined(_WIN32)
-	HWND hwnd = glfwGetWin32Window(window);
+	HWND hwnd = glfwGetWin32Window(w);
 	DWORD value = windows_get_dark_mode();
 	DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &value, sizeof(value));
 #	endif
 
-	window_setup_callbacks(window, opts);
-	glfwSetWindowUserPointer(window, opts.userdata);
+	window_setup_callbacks(w, wo);
+	glfwSetWindowUserPointer(w, wo.userdata);
 
-	return window;
+	return w;
 #endif
 }
 
 void
-window_get_bounds(GLFWwindow *window, i32 *width, i32 *height)
+window_get_bounds(GLFWwindow *w, i32 *width, i32 *height)
 {
-	if(!window)
+	if(!w)
 	{
 		LOG_ERROR("Received a NULL window argument\n");
 		return;
 	}
-	glfwGetWindowSize(window, width, height);
+	glfwGetWindowSize(w, width, height);
 }
 
 void
-window_destroy(GLFWwindow *window)
+window_destroy(GLFWwindow *w)
 {
-	glfwDestroyWindow(window);
+	glfwDestroyWindow(w);
 }
 
 void
@@ -82,19 +82,19 @@ window_poll_events()
 }
 
 void
-window_swap_buffers(GLFWwindow *window)
+window_swap_buffers(GLFWwindow *w)
 {
-	glfwSwapBuffers(window);
+	glfwSwapBuffers(w);
 }
 
 void
-window_setup_callbacks(GLFWwindow *window, struct window_options options)
+window_setup_callbacks(GLFWwindow *w, struct window_options wo)
 {
-	glfwSetCursorPosCallback(window, options.callbacks.cursor_position);
-	glfwSetScrollCallback(window, options.callbacks.scroll);
-	glfwSetFramebufferSizeCallback(window, options.callbacks.framebuffer_resize);
-	glfwSetKeyCallback(window, options.callbacks.key);
-	glfwSetErrorCallback(options.callbacks.error);
+	glfwSetCursorPosCallback(w, wo.callbacks.cursor_position);
+	glfwSetScrollCallback(w, wo.callbacks.scroll);
+	glfwSetFramebufferSizeCallback(w, wo.callbacks.framebuffer_resize);
+	glfwSetKeyCallback(w, wo.callbacks.key);
+	glfwSetErrorCallback(wo.callbacks.error);
 
 #if defined(DEBUG)
 	window_setup_debug_callback();
@@ -102,16 +102,16 @@ window_setup_callbacks(GLFWwindow *window, struct window_options options)
 }
 
 static void
-window_set_hints(struct window_options options)
+window_set_hints(struct window_options wo)
 {
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, options.attributes.transparent);
-	glfwWindowHint(GLFW_SCALE_TO_MONITOR, options.attributes.scalable);
-	glfwWindowHint(GLFW_RESIZABLE, options.attributes.resizable);
-	glfwWindowHint(GLFW_DECORATED, options.attributes.decorated);
-	glfwWindowHint(GLFW_SAMPLES, options.attributes.samples);
+	glfwWindowHint(GLFW_TRANSPARENT_FRAMEBUFFER, wo.attributes.transparent);
+	glfwWindowHint(GLFW_SCALE_TO_MONITOR, wo.attributes.scalable);
+	glfwWindowHint(GLFW_RESIZABLE, wo.attributes.resizable);
+	glfwWindowHint(GLFW_DECORATED, wo.attributes.decorated);
+	glfwWindowHint(GLFW_SAMPLES, wo.attributes.samples);
 #if defined(__APPLE__)
 	glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
 #endif
