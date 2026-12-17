@@ -77,7 +77,7 @@ u32 indices[] = {
 /* clang-format on */
 
 void
-textured_square()
+main_textured_square()
 {
 	window_setup_callbacks(W, cb);
 

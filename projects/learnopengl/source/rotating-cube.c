@@ -107,7 +107,7 @@ static f32 vertices[] = {
 /* clang-format on */
 
 void
-rotating_cube()
+main_rotating_cube()
 {
 	window_setup_callbacks(W, cb);
 

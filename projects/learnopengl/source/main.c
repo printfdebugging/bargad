@@ -1,12 +1,6 @@
 #include "common.h"
 
-enum prog
-{
-	prog_textured_square,
-	prog_rotating_cube,
-};
-
-enum prog p = prog_rotating_cube;
+enum program P = program_rotating_cube;
 
 static struct window_options wo = {
 	.userdata = NULL,
@@ -30,10 +24,10 @@ int
 main(int argc, char *argv[])
 {
 	W = window_create(wo);
-	switch(p)
+	switch(P)
 	{
-		case prog_textured_square: textured_square();
-		case prog_rotating_cube:   rotating_cube();
+		case program_textured_square: main_textured_square();
+		case program_rotating_cube:   main_rotating_cube();
 	}
 
 	window_destroy(W);

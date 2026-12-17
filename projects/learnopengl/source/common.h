@@ -4,9 +4,15 @@
 #include "engine/scripting.h"
 #include "engine/window.h"
 
+enum program
+{
+	program_textured_square,
+	program_rotating_cube,
+};
+
 extern GLFWwindow *W;
 
-void textured_square();
-void rotating_cube();
+void main_textured_square();
+void main_rotating_cube();
 
 #endif
