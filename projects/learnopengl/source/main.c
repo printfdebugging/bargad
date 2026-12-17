@@ -60,7 +60,7 @@ int
 main(int argc, char *argv[])
 {
 	W = window_create(wo);
-	L = luaL_newstate();
+	L = LuaInit(true);
 
 	while(!quit)
 	{
