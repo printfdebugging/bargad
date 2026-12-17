@@ -20,7 +20,7 @@ static struct window_options wo = {
 
 GLFWwindow *W;
 lua_State *L;
-bool full_reload = false;
+bool full_reload = true;
 bool quit = false;
 
 void
@@ -62,20 +62,18 @@ main(int argc, char *argv[])
 	W = window_create(wo);
 	L = luaL_newstate();
 
-	load_lua_config();
-
 	while(!quit)
 	{
-		switch(P)
-		{
-			case program_textured_square: main_textured_square();
-			case program_rotating_cube:   main_rotating_cube();
-		}
-
 		if(full_reload)
 		{
 			load_lua_config();
 			full_reload = false;
+		}
+
+		switch(P)
+		{
+			case program_textured_square: main_textured_square();
+			case program_rotating_cube:   main_rotating_cube();
 		}
 	}
 
