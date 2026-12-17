@@ -114,10 +114,10 @@ function(library_target name)
 			DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} OPTIONAL)
 		install(
 			DIRECTORY assets/
-			DESTINATION ${CMAKE_INSTALL_DATADIR}/${name}/assets OPTIONAL)
+			DESTINATION ${CMAKE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}/${name}/assets OPTIONAL)
 		install(
 			DIRECTORY runtime/
-			DESTINATION ${CMAKE_INSTALL_DATADIR}/${name}/runtime OPTIONAL)
+			DESTINATION ${CMAKE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}/${name}/runtime OPTIONAL)
 		install(
 			TARGETS ${name}
 			EXPORT ${name}Config)
