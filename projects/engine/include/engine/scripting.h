@@ -43,12 +43,26 @@ LuaGetNumber(lua_State *L, const char *name)
 	return n;
 }
 
+inline static void
+LuaSetNumber(lua_State *L, const char *name, f64 value)
+{
+	lua_pushnumber(L, value);
+	lua_setglobal(L, name);
+}
+
 inline static const char *
 LuaGetString(lua_State *L, const char *name)
 {
 	lua_getglobal(L, name);
 	const char *s = lua_tostring(L, -1);
 	return s;
+}
+
+inline static void
+LuaSetString(lua_State *L, const char *name, const char *value)
+{
+	lua_pushstring(L, value);
+	lua_setglobal(L, name);
 }
 
 #endif
