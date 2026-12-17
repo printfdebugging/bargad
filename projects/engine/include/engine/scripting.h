@@ -31,6 +31,7 @@ LuaLoadFile(lua_State *L, const char *path)
 		return true;
 
 	LOG_WARNING("Failed to load lua script %s\n", path);
+	LOG_WARNING("Error message: %s\n", lua_tostring(L, -1));
 	return false;
 }
 
