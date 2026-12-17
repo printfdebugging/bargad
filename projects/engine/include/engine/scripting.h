@@ -18,6 +18,22 @@ LuaInit(bool openlibs)
 	return L;
 }
 
+/*!
+ * @note call it after `LuaInit(true)`, that way the `package.path`
+ * would be initialized before the append.
+ */
+inline static void
+LuaAppendRuntimePath(lua_State *L, const char *path)
+{
+	lua_getglobal(L, "package");
+	lua_getfield(L, -1, "path");
+
+	const char *pkgpath = lua_tostring(L, -1);
+	lua_pushfstring(L, "%s;%s", pkgpath, path);
+	lua_setfield(L, -3, "path");
+	lua_pop(L, 2);
+}
+
 inline static void
 LuaDeInit(lua_State *L)
 {
