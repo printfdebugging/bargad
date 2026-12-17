@@ -1,19 +1,23 @@
 #include "common.h"
 
+#include "engine/features.h"
 #include "engine/image.h"
 #include "engine/logger.h"
 #include "engine/macros.h"
 #include "engine/shader.h"
+#include "engine/window.h"
+
+#include "cglm/struct.h"
 
 #include <stdlib.h>
 
 static const char vshader_source[] = {
-#embed "textured-square.c.vert"
+#embed "shader.vert"
 	, '\0'
 };
 
 static const char fshader_source[] = {
-#embed "textured-square.c.frag"
+#embed "shader.frag"
 	, '\0'
 };
 
@@ -28,6 +32,14 @@ static const char *attributes[] = {
 	[vertex_attribute_position] = "position",
 	[vertex_attribute_color] = "color",
 	[vertex_attribute_uv] = "uv",
+};
+
+struct uniform_locations
+{
+	i32 T0;
+	i32 M;
+	i32 V;
+	i32 P;
 };
 
 static const char *vshader[] = { vshader_source };
@@ -50,29 +62,47 @@ static struct window_callbacks cb = {
 
 /* clang-format off */
 static f32 vertices[] = {
-	-0.25f, -0.5f, 0.0f,
-	 0.25f, -0.5f, 0.0f,
-	 0.25f,  0.5f, 0.0f,
-	-0.25f,  0.5f, 0.0f,
-};
+	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
 
-static f32 colors[] = {
-   1.0f, 0.0f, 0.0f, 
-   0.0f, 1.0f, 0.0f,
-   0.0f, 0.0f, 1.0f,
-   1.0f, 1.0f, 0.0f,
-};
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
 
-f32 uv[] = {
-	0.0f, 0.0f,
-	1.0f, 0.0f,
-	1.0f, 1.0f,
-	0.0f, 1.0f,
-};
+	-0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	-0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	-0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
 
-u32 indices[] = {
-	0, 1, 2,
-	0, 2, 3,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f, -0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+	-0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+	-0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+
+	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+	 0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	 0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+	-0.5f,  0.5f,  0.5f,  0.0f, 0.0f,
+	-0.5f,  0.5f, -0.5f,  0.0f, 1.0f
 };
 /* clang-format on */
 
@@ -117,8 +147,9 @@ window_error_callback(i32 code, const char *description)
 }
 
 void
-main_textured_square()
+main_rotating_cube()
 {
+	load_lua_config();
 	window_setup_callbacks(W, cb);
 
 	u32 varray;
@@ -129,33 +160,16 @@ main_textured_square()
 	glGenBuffers(1, &buffer_vertex);
 	glBindBuffer(GL_ARRAY_BUFFER, buffer_vertex);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(vertex_attribute_position, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(f32), (void *)0);
+	glVertexAttribPointer(vertex_attribute_position, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)0);
+	glVertexAttribPointer(vertex_attribute_uv, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)(3 * sizeof(f32)));
 	glEnableVertexAttribArray(vertex_attribute_position);
-
-	u32 buffer_color;
-	glGenBuffers(1, &buffer_color);
-	glBindBuffer(GL_ARRAY_BUFFER, buffer_color);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(colors), colors, GL_STATIC_DRAW);
-	glVertexAttribPointer(vertex_attribute_color, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(f32), (void *)0);
-	glEnableVertexAttribArray(vertex_attribute_color);
-
-	u32 buffer_uv;
-	glGenBuffers(1, &buffer_uv);
-	glBindBuffer(GL_ARRAY_BUFFER, buffer_uv);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(uv), uv, GL_STATIC_DRAW);
-	glVertexAttribPointer(vertex_attribute_uv, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(f32), (void *)0);
 	glEnableVertexAttribArray(vertex_attribute_uv);
-
-	u32 buffer_indices;
-	glGenBuffers(1, &buffer_indices);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer_indices);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
 	u32 sp = shader_create_program(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
 
-	image image = { 0 };
-	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
-	u64 image_format = image_format_from_channels(image.ch);
+	image img = { 0 };
+	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
+	u64 imgfmt = image_format_from_channels(img.ch);
 
 	u32 texture_unit = 0;
 	glActiveTexture(GL_TEXTURE0 + texture_unit);
@@ -163,16 +177,43 @@ main_textured_square()
 	u32 texture;
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D, 0, (i32)image_format, image.w, image.h, 0, (u32)image_format, GL_UNSIGNED_BYTE, image.data);
+	glTexImage2D(GL_TEXTURE_2D, 0, (i32)imgfmt, img.w, img.h, 0, (u32)imgfmt, GL_UNSIGNED_BYTE, img.data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	i32 T0 = shader_get_location(sp, "T0");
-	glProgramUniform1i(sp, T0, (i32)texture_unit);
+	struct uniform_locations locations = {
+		.T0 = shader_get_location(sp, "T0"),
+		.M = shader_get_location(sp, "M"),
+		.V = shader_get_location(sp, "V"),
+		.P = shader_get_location(sp, "P"),
+	};
 
+	glProgramUniform1i(sp, locations.T0, (i32)texture_unit);
+
+	{
+		mat4s V = { GLM_MAT4_IDENTITY_INIT };
+		vec3s translate = { { 0.0f, 0.0f, -5.0f } };
+		V = glms_translate(V, translate);
+		glProgramUniformMatrix4fv(sp, locations.V, 1, GL_FALSE, V.col[0].raw);
+	}
+
+	i32 width, height;
+	window_get_bounds(W, &width, &height);
+	{
+		mat4s P = {};
+		attribute_maybe_unused f32 angle = glm_rad(45.0f);
+		attribute_maybe_unused f32 aspect = (f32)width / (f32)height;
+		f32 near = 10.f;
+		f32 far = 100.0f;
+		// P = glms_perspective(angle, aspect, near, far);
+		P = glms_ortho(-600, 600, -300, 300, near, far);
+		glProgramUniformMatrix4fv(sp, locations.P, 1, GL_FALSE, P.col[0].raw);
+	}
+
+	glEnable(GL_DEPTH_TEST);
 	glClearColor(HexRGBA(0X00212bFF));
 	glUseProgram(sp);
 
@@ -182,19 +223,27 @@ main_textured_square()
 			break;
 
 		window_poll_events();
-		glClear(GL_COLOR_BUFFER_BIT);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+		{
+			mat4s M = { GLM_MAT4_IDENTITY_INIT };
+			f32 t = (f32)glfwGetTime();
+			f32 angle = glm_rad(200.0f * t);
+			vec3s axis = { { 1.0f, 1.0f, 0.0f } };
+			vec3s scale = { { 100.0f, 100.0f, 100.0f } };
+			M = glms_rotate(M, angle, axis);
+			M = glms_scale(M, scale);
+			glProgramUniformMatrix4fv(sp, locations.M, 1, GL_FALSE, M.col[0].raw);
+		}
+
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glDrawArrays(GL_TRIANGLES, 0, 36);
 		window_swap_buffers(W);
 	}
 
 	glDeleteBuffers(1, &buffer_vertex);
-	glDeleteBuffers(1, &buffer_color);
-	glDeleteBuffers(1, &buffer_uv);
-	glDeleteBuffers(1, &buffer_indices);
 	glDeleteVertexArrays(1, &varray);
-
 	glDeleteTextures(1, &texture);
 
 	shader_destroy_program(sp);
-	image_deinit(&image);
+	image_deinit(&img);
 }
