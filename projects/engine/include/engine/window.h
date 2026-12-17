@@ -25,6 +25,7 @@ struct window_options
 		GLFWframebuffersizefun framebuffer_resize;
 		GLFWkeyfun key;
 		GLFWerrorfun error;
+		GLFWwindowclosefun close;
 	} callbacks;
 
 	struct window_attributes

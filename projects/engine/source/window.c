@@ -94,6 +94,7 @@ window_setup_callbacks(GLFWwindow *w, struct window_callbacks wc)
 	glfwSetScrollCallback(w, wc.scroll);
 	glfwSetFramebufferSizeCallback(w, wc.framebuffer_resize);
 	glfwSetKeyCallback(w, wc.key);
+	glfwSetWindowCloseCallback(w, wc.close);
 	glfwSetErrorCallback(wc.error);
 
 #if defined(DEBUG)
