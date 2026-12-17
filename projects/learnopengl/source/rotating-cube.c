@@ -58,6 +58,7 @@ static struct window_callbacks cb = {
 	.framebuffer_resize = window_framebuffer_resize_callback,
 	.key = window_key_callback,
 	.error = window_error_callback,
+	.close = window_close_callback_shared,
 };
 
 /* clang-format off */
@@ -106,9 +107,20 @@ static f32 vertices[] = {
 };
 /* clang-format on */
 
+static void
+load_lua_config()
+{
+	if(!LuaLoadFile(L, __FILE__ ".lua"))
+	{
+		LOG_WARNING("Failed to load config %s\n", __FILE__ ".lua");
+		return;
+	}
+}
+
 void
 main_rotating_cube()
 {
+	load_lua_config();
 	window_setup_callbacks(W, cb);
 
 	u32 varray;
@@ -178,6 +190,9 @@ main_rotating_cube()
 
 	while(!glfwWindowShouldClose(W))
 	{
+		if(full_reload)
+			break;
+
 		window_poll_events();
 
 		{
@@ -196,6 +211,7 @@ main_rotating_cube()
 		window_swap_buffers(W);
 	}
 
+	/* todo: cleanup textures etc on the opengl side */
 	shader_destroy_program(sp);
 	image_deinit(&img);
 }
@@ -219,8 +235,9 @@ window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 void
 window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
-	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
-		glfwSetWindowShouldClose(w, GLFW_TRUE);
+	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
+		load_lua_config();
+	window_key_callback_shared(w, key, scancode, action, mods);
 }
 
 void
