@@ -33,6 +33,9 @@ window_key_callback_shared(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32
 		return;
 	}
 
+	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
+		load_lua_config();
+
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
 		full_reload = true;
 }
@@ -44,7 +47,7 @@ window_close_callback_shared(GLFWwindow *w)
 	glfwSetWindowShouldClose(w, GLFW_TRUE);
 }
 
-static void
+void
 load_lua_config()
 {
 	if(!LuaLoadFile(L, __FILE__ ".lua"))

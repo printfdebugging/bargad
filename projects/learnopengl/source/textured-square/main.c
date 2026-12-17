@@ -76,16 +76,6 @@ u32 indices[] = {
 };
 /* clang-format on */
 
-static void
-load_lua_config()
-{
-	if(!LuaLoadFile(L, __FILE__ ".lua"))
-	{
-		LOG_WARNING("Failed to load config %s\n", __FILE__ ".lua");
-		return;
-	}
-}
-
 void
 window_scroll_callback(GLFWwindow *w, f64 x, f64 y)
 {
@@ -105,8 +95,6 @@ window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 void
 window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
-	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
-		load_lua_config();
 	window_key_callback_shared(w, key, scancode, action, mods);
 }
 
