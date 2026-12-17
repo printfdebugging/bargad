@@ -1,7 +1,5 @@
 #include "common.h"
 
-enum program P = program_rotating_cube;
-
 static struct window_options wo = {
 	.userdata = NULL,
 	.properties = (struct window_properties) {
@@ -20,6 +18,8 @@ static struct window_options wo = {
 
 GLFWwindow *W;
 lua_State *L;
+enum program P = program_rotating_cube;
+
 bool full_reload = true;
 bool quit = false;
 
