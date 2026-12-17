@@ -158,7 +158,14 @@ main_textured_square()
 		window_swap_buffers(W);
 	}
 
-	/* todo: cleanup textures etc on the opengl side */
+	glDeleteBuffers(1, &buffer_vertex);
+	glDeleteBuffers(1, &buffer_color);
+	glDeleteBuffers(1, &buffer_uv);
+	glDeleteBuffers(1, &buffer_indices);
+	glDeleteVertexArrays(1, &varray);
+
+	glDeleteTextures(1, &texture);
+
 	shader_destroy_program(sp);
 	image_deinit(&image);
 }

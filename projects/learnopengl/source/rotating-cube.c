@@ -211,7 +211,10 @@ main_rotating_cube()
 		window_swap_buffers(W);
 	}
 
-	/* todo: cleanup textures etc on the opengl side */
+	glDeleteBuffers(1, &buffer_vertex);
+	glDeleteVertexArrays(1, &varray);
+	glDeleteTextures(1, &texture);
+
 	shader_destroy_program(sp);
 	image_deinit(&img);
 }
