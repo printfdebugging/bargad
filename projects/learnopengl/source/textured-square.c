@@ -30,9 +30,8 @@ static const char *attributes[] = {
 	[vertex_attribute_uv] = "uv",
 };
 
-#define version "#version 460 core"
-static const char *vshader[] = { version, vshader_source };
-static const char *fshader[] = { version, fshader_source };
+static const char *vshader[] = { vshader_source };
+static const char *fshader[] = { fshader_source };
 
 static void window_scroll_callback(GLFWwindow *w, f64 x, f64 y);
 static void window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height);

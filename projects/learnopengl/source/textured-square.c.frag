@@ -1,4 +1,4 @@
-
+#version 460 core
 
 uniform sampler2D T0;
 

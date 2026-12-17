@@ -1,3 +1,4 @@
+#version 460 core
 
 uniform mat4 M;
 uniform mat4 V;
