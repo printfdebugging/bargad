@@ -50,9 +50,9 @@ window_close_callback_shared(GLFWwindow *w)
 void
 load_lua_config()
 {
-	if(!LuaLoadFile(L, __FILE__ ".lua"))
+	if(!LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "/init.lua"))
 	{
-		LOG_WARNING("Failed to load config %s\n", __FILE__ ".lua");
+		LOG_WARNING("Failed to load config %s\n", APPLICATION_LUA_RUNTIME_PATH "/init.lua");
 		return;
 	}
 
