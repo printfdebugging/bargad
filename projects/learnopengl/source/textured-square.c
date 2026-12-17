@@ -8,12 +8,12 @@
 #include <stdlib.h>
 
 static const char vshader_source[] = {
-#embed "textured-square.vert"
+#embed "textured-square.c.vert"
 	, '\0'
 };
 
 static const char fshader_source[] = {
-#embed "textured-square.frag"
+#embed "textured-square.c.frag"
 	, '\0'
 };
 

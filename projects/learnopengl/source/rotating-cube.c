@@ -12,12 +12,12 @@
 #include <stdlib.h>
 
 static const char vshader_source[] = {
-#embed "rotating-cube.vert"
+#embed "rotating-cube.c.vert"
 	, '\0'
 };
 
 static const char fshader_source[] = {
-#embed "rotating-cube.frag"
+#embed "rotating-cube.c.frag"
 	, '\0'
 };
 
