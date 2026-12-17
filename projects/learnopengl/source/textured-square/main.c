@@ -8,12 +8,12 @@
 #include <stdlib.h>
 
 static const char vshader_source[] = {
-#embed "shader.vert"
+#embed "main.c.vert"
 	, '\0'
 };
 
 static const char fshader_source[] = {
-#embed "shader.vert"
+#embed "main.c.vert"
 	, '\0'
 };
 

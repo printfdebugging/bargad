@@ -61,6 +61,7 @@ main(int argc, char *argv[])
 {
 	W = window_create(wo);
 	L = LuaInit(true);
+	LuaAppendRuntimePath(L, PROJECT_LUA_RUNTIME_PATH);
 
 	while(!quit)
 	{
