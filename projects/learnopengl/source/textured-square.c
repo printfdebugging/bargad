@@ -88,6 +88,36 @@ load_lua_config()
 }
 
 void
+window_scroll_callback(GLFWwindow *w, f64 x, f64 y)
+{
+}
+
+void
+window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height)
+{
+	glViewport(0, 0, width, height);
+}
+
+void
+window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
+{
+}
+
+void
+window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
+{
+	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
+		load_lua_config();
+	window_key_callback_shared(w, key, scancode, action, mods);
+}
+
+void
+window_error_callback(i32 code, const char *description)
+{
+	LOG_ERROR("[code: %i], description: %s\n", code, description);
+}
+
+void
 main_textured_square()
 {
 	window_setup_callbacks(W, cb);
@@ -168,34 +198,4 @@ main_textured_square()
 
 	shader_destroy_program(sp);
 	image_deinit(&image);
-}
-
-void
-window_scroll_callback(GLFWwindow *w, f64 x, f64 y)
-{
-}
-
-void
-window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height)
-{
-	glViewport(0, 0, width, height);
-}
-
-void
-window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
-{
-}
-
-void
-window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
-{
-	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
-		load_lua_config();
-	window_key_callback_shared(w, key, scancode, action, mods);
-}
-
-void
-window_error_callback(i32 code, const char *description)
-{
-	LOG_ERROR("[code: %i], description: %s\n", code, description);
 }
