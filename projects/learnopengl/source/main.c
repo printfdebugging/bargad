@@ -81,8 +81,8 @@ main(int argc, char *argv[])
 
 		switch(P)
 		{
-			case program_textured_square: main_textured_square();
-			case program_rotating_cube:   main_rotating_cube();
+			case program_textured_square: main_textured_square(); break;
+			case program_rotating_cube:   main_rotating_cube(); break;
 		}
 	}
 
