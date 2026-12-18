@@ -17,19 +17,6 @@ static const char fshader_source[] = {
 	, '\0'
 };
 
-enum vertex_attribute
-{
-	vertex_attribute_position,
-	vertex_attribute_color,
-	vertex_attribute_uv,
-};
-
-static const char *attributes[] = {
-	[vertex_attribute_position] = "position",
-	[vertex_attribute_color] = "color",
-	[vertex_attribute_uv] = "uv",
-};
-
 static const char *vshader[] = { vshader_source };
 static const char *fshader[] = { fshader_source };
 
