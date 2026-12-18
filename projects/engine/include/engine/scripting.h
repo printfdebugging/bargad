@@ -74,6 +74,7 @@ LuaGetNumber(lua_State *L, const char *name)
 {
 	lua_getglobal(L, name);
 	f64 n = lua_tonumber(L, -1);
+	lua_pop(L, 1);
 	return n;
 }
 
@@ -89,6 +90,7 @@ LuaGetString(lua_State *L, const char *name)
 {
 	lua_getglobal(L, name);
 	const char *s = lua_tostring(L, -1);
+	lua_pop(L, 1);
 	return s;
 }
 
@@ -110,6 +112,7 @@ LuaSetString(lua_State *L, const char *name, const char *value)
 			lua_rawgeti(L, -i, i); \
 			v.raw[i - 1] = (f32)lua_tonumber(L, -1); \
 		} \
+		lua_pop(L, n + 1); \
 		return v; \
 	}
 
