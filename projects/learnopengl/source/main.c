@@ -50,9 +50,10 @@ window_close_callback_shared(GLFWwindow *w)
 void
 load_lua_config()
 {
-	if(!LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "/init.lua"))
+	LuaClearPackageCache(L);
+	if(!LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua"))
 	{
-		LOG_WARNING("Failed to load config %s\n", APPLICATION_LUA_RUNTIME_PATH "/init.lua");
+		LOG_WARNING("Failed to load config %s\n", APPLICATION_LUA_RUNTIME_PATH "init.lua");
 		return;
 	}
 
@@ -64,7 +65,11 @@ main(int argc, char *argv[])
 {
 	W = window_create(wo);
 	L = LuaInit(true);
-	LuaAppendRuntimePath(L, PROJECT_LUA_RUNTIME_PATH);
+	LuaAppendRuntimePath(L, APPLICATION_LUA_RUNTIME_PATH "?.lua");
+	LuaAppendRuntimePath(L, PROJECT_LUA_RUNTIME_PATH "?.lua");
+
+	LuaSetString(L, "PROJECT_ASSETS", PROJECT_ASSETS);
+	LuaSetString(L, "APPLICATION_ASSETS", APPLICATION_ASSETS);
 
 	while(!quit)
 	{
