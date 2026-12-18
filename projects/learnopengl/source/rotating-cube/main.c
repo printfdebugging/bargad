@@ -116,7 +116,7 @@ main_rotating_cube()
 {
 	LuaSetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
 	LuaSetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
-	LuaReloadConfig();
+	LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
 
 	window_setup_callbacks(W, cb);
 
