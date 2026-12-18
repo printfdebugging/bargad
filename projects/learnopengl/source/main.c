@@ -34,7 +34,7 @@ window_key_callback_shared(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32
 	}
 
 	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
-		load_lua_config();
+		LuaReloadConfig();
 
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
 		full_reload = true;
@@ -48,7 +48,7 @@ window_close_callback_shared(GLFWwindow *w)
 }
 
 void
-load_lua_config()
+LuaReloadConfig()
 {
 	LuaClearPackageCache(L);
 	if(!LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua"))
@@ -56,8 +56,6 @@ load_lua_config()
 		LOG_WARNING("Failed to load config %s\n", APPLICATION_LUA_RUNTIME_PATH "init.lua");
 		return;
 	}
-
-	P = LuaGetNumber(L, "P");
 }
 
 int
@@ -75,9 +73,11 @@ main(int argc, char *argv[])
 	{
 		if(full_reload)
 		{
-			load_lua_config();
+			LuaReloadConfig();
 			full_reload = false;
 		}
+
+		P = LuaGetNumber(L, "P");
 
 		switch(P)
 		{

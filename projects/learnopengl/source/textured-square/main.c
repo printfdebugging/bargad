@@ -7,18 +7,8 @@
 
 #include <stdlib.h>
 
-static const char vshader_source[] = {
-#embed "main.c.vert"
-	, '\0'
-};
-
-static const char fshader_source[] = {
-#embed "main.c.frag"
-	, '\0'
-};
-
-static const char *vshader[] = { vshader_source };
-static const char *fshader[] = { fshader_source };
+static const char *VERT_SHADER_PATH = __FILE__ ".vert";
+static const char *FRAG_SHADER_PATH = __FILE__ ".frag";
 
 static void window_scroll_callback(GLFWwindow *w, f64 x, f64 y);
 static void window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height);
@@ -94,6 +84,10 @@ window_error_callback(i32 code, const char *description)
 void
 main_textured_square()
 {
+	LuaSetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
+	LuaSetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
+	LuaReloadConfig();
+
 	window_setup_callbacks(W, cb);
 
 	u32 varray;
@@ -126,7 +120,9 @@ main_textured_square()
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer_indices);
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-	u32 sp = shader_create_program(vshader, countof(vshader), fshader, countof(fshader), attributes, countof(attributes));
+	const char *VERT_SHADER_SOURCE = LuaGetString(L, "VERT_SHADER_SOURCE");
+	const char *FRAG_SHADER_SOURCE = LuaGetString(L, "FRAG_SHADER_SOURCE");
+	u32 sp = shader_create_program(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
 
 	image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
