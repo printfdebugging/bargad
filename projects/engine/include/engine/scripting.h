@@ -108,7 +108,7 @@ LuaSetString(lua_State *L, const char *name, const char *value)
 		for(i32 i = 1; i <= n; ++i) \
 		{ \
 			lua_rawgeti(L, -i, i); \
-			v.raw[i - 1] = (f32)lua_tonumber(L, -i); \
+			v.raw[i - 1] = (f32)lua_tonumber(L, -1); \
 		} \
 		return v; \
 	}
