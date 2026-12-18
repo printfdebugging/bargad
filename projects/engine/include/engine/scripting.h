@@ -101,6 +101,15 @@ LuaSetString(lua_State *L, const char *name, const char *value)
 	lua_setglobal(L, name);
 }
 
+inline static bool
+LuaGetBoolean(lua_State *L, const char *name)
+{
+	lua_getglobal(L, name);
+	bool b = lua_toboolean(L, -1);
+	lua_pop(L, 1);
+	return b;
+}
+
 #define LuaGetVecN(n) \
 	inline static vec##n##s \
 	LuaGetVec##n(lua_State *L, const char *name) \
