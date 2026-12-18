@@ -120,6 +120,26 @@ main_rotating_cube()
 
 	window_setup_callbacks(W, cb);
 
+	// clang-format off
+
+	vec3s translate       = LuaGetVec3(L, "rotating_cube_translate");
+	vec3s rotation_axis   = LuaGetVec3(L, "rotating_cube_rotation_axis");
+	f32 rotation_speed    = (f32)LuaGetNumber(L, "rotating_cube_rotation_speed");
+	vec3s scale           = LuaGetVec3(L, "rotating_cube_scale");
+	bool ortho_enable     = LuaGetBoolean(L, "rotating_cube_ortho_enable");
+	f32 ortho_left        = (f32)LuaGetNumber(L, "rotating_cube_ortho_left");
+	f32 ortho_right       = (f32)LuaGetNumber(L, "rotating_cube_ortho_right");
+	f32 ortho_bottom      = (f32)LuaGetNumber(L, "rotating_cube_ortho_bottom");
+	f32 ortho_top         = (f32)LuaGetNumber(L, "rotating_cube_ortho_top");
+	f32 ortho_near        = (f32)LuaGetNumber(L, "rotating_cube_ortho_near");
+	f32 ortho_far         = (f32)LuaGetNumber(L, "rotating_cube_ortho_far");
+	f32 persp_near        = (f32)LuaGetNumber(L, "rotating_cube_persp_near");
+	f32 persp_far         = (f32)LuaGetNumber(L, "rotating_cube_persp_far");
+	f32 persp_angle       = (f32)LuaGetNumber(L, "rotating_cube_persp_angle");
+	const char *T0_PATH   = LuaGetString(L, "rotating_cube_T0_PATH");
+
+	// clang-format on
+
 	u32 varray;
 	glGenVertexArrays(1, &varray);
 	glBindVertexArray(varray);
@@ -143,7 +163,7 @@ main_rotating_cube()
 	}
 
 	image img = { 0 };
-	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
+	image_init_from_file(&img, T0_PATH);
 	u64 imgfmt = image_format_from_channels(img.ch);
 
 	u32 texture_unit = 0;
@@ -170,21 +190,26 @@ main_rotating_cube()
 
 	{
 		mat4s V = { GLM_MAT4_IDENTITY_INIT };
-		vec3s translate = { { 0.0f, 0.0f, -5.0f } };
 		V = glms_translate(V, translate);
 		glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
 	}
 
-	i32 width, height;
-	window_get_bounds(W, &width, &height);
 	{
 		mat4s P = {};
-		attribute_maybe_unused f32 angle = glm_rad(45.0f);
-		attribute_maybe_unused f32 aspect = (f32)width / (f32)height;
-		f32 near = 10.f;
-		f32 far = 100.0f;
-		// P = glms_perspective(angle, aspect, near, far);
-		P = glms_ortho(-600, 600, -300, 300, near, far);
+		if(ortho_enable)
+		{
+			P = glms_ortho(ortho_left, ortho_right, ortho_top, ortho_bottom, ortho_near, ortho_far);
+		}
+		else
+		{
+			i32 width, height;
+			window_get_bounds(W, &width, &height);
+
+			f32 aspect = (f32)width / (f32)height;
+			f32 angle = glm_rad(persp_angle);
+			P = glms_perspective(angle, aspect, persp_near, persp_far);
+		}
+
 		glProgramUniformMatrix4fv(shader_program, locations.P, 1, GL_FALSE, P.col[0].raw);
 	}
 
@@ -202,10 +227,8 @@ main_rotating_cube()
 		{
 			mat4s M = { GLM_MAT4_IDENTITY_INIT };
 			f32 t = (f32)glfwGetTime();
-			f32 angle = glm_rad(200.0f * t);
-			vec3s axis = { { 1.0f, 1.0f, 0.0f } };
-			vec3s scale = { { 100.0f, 100.0f, 100.0f } };
-			M = glms_rotate(M, angle, axis);
+			f32 angle = glm_rad(rotation_speed * t);
+			M = glms_rotate(M, angle, rotation_axis);
 			M = glms_scale(M, scale);
 			glProgramUniformMatrix4fv(shader_program, locations.M, 1, GL_FALSE, M.col[0].raw);
 		}
