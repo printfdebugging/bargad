@@ -136,6 +136,11 @@ main_rotating_cube()
 	const char *VERT_SHADER_SOURCE = LuaGetString(L, "VERT_SHADER_SOURCE");
 	const char *FRAG_SHADER_SOURCE = LuaGetString(L, "FRAG_SHADER_SOURCE");
 	u32 sp = shader_create_program(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
+	if(sp != 0)
+	{
+		LOG_INFO("Shader Compiled\n");
+		shader_program = sp;
+	}
 
 	image img = { 0 };
 	image_init_from_file(&img, PROJECT_ASSETS "bargad.png");
@@ -155,19 +160,19 @@ main_rotating_cube()
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 	struct uniform_locations locations = {
-		.T0 = shader_get_location(sp, "T0"),
-		.M = shader_get_location(sp, "M"),
-		.V = shader_get_location(sp, "V"),
-		.P = shader_get_location(sp, "P"),
+		.T0 = shader_get_location(shader_program, "T0"),
+		.M = shader_get_location(shader_program, "M"),
+		.V = shader_get_location(shader_program, "V"),
+		.P = shader_get_location(shader_program, "P"),
 	};
 
-	glProgramUniform1i(sp, locations.T0, (i32)texture_unit);
+	glProgramUniform1i(shader_program, locations.T0, (i32)texture_unit);
 
 	{
 		mat4s V = { GLM_MAT4_IDENTITY_INIT };
 		vec3s translate = { { 0.0f, 0.0f, -5.0f } };
 		V = glms_translate(V, translate);
-		glProgramUniformMatrix4fv(sp, locations.V, 1, GL_FALSE, V.col[0].raw);
+		glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
 	}
 
 	i32 width, height;
@@ -180,12 +185,12 @@ main_rotating_cube()
 		f32 far = 100.0f;
 		// P = glms_perspective(angle, aspect, near, far);
 		P = glms_ortho(-600, 600, -300, 300, near, far);
-		glProgramUniformMatrix4fv(sp, locations.P, 1, GL_FALSE, P.col[0].raw);
+		glProgramUniformMatrix4fv(shader_program, locations.P, 1, GL_FALSE, P.col[0].raw);
 	}
 
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(HexRGBA(0X00212bFF));
-	shader_use_program(sp);
+	shader_use_program(shader_program);
 
 	while(!glfwWindowShouldClose(W))
 	{
@@ -202,7 +207,7 @@ main_rotating_cube()
 			vec3s scale = { { 100.0f, 100.0f, 100.0f } };
 			M = glms_rotate(M, angle, axis);
 			M = glms_scale(M, scale);
-			glProgramUniformMatrix4fv(sp, locations.M, 1, GL_FALSE, M.col[0].raw);
+			glProgramUniformMatrix4fv(shader_program, locations.M, 1, GL_FALSE, M.col[0].raw);
 		}
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -217,7 +222,5 @@ main_rotating_cube()
 	glDeleteBuffers(1, &buffer_vertex);
 	glDeleteVertexArrays(1, &varray);
 	glDeleteTextures(1, &texture);
-
-	shader_destroy_program(sp);
 	image_deinit(&img);
 }

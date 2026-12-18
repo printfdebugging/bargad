@@ -123,6 +123,11 @@ main_textured_square()
 	const char *VERT_SHADER_SOURCE = LuaGetString(L, "VERT_SHADER_SOURCE");
 	const char *FRAG_SHADER_SOURCE = LuaGetString(L, "FRAG_SHADER_SOURCE");
 	u32 sp = shader_create_program(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
+	if(sp != 0)
+	{
+		LOG_INFO("Shader Compiled\n");
+		shader_program = sp;
+	}
 
 	image image = { 0 };
 	image_init_from_file(&image, PROJECT_ASSETS "bargad.png");
@@ -141,11 +146,11 @@ main_textured_square()
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	i32 T0 = shader_get_location(sp, "T0");
-	glProgramUniform1i(sp, T0, (i32)texture_unit);
+	i32 T0 = shader_get_location(shader_program, "T0");
+	glProgramUniform1i(shader_program, T0, (i32)texture_unit);
 
 	glClearColor(HexRGBA(0X00212bFF));
-	shader_use_program(sp);
+	shader_use_program(shader_program);
 
 	while(!glfwWindowShouldClose(W))
 	{
@@ -165,9 +170,6 @@ main_textured_square()
 	glDeleteBuffers(1, &buffer_uv);
 	glDeleteBuffers(1, &buffer_indices);
 	glDeleteVertexArrays(1, &varray);
-
 	glDeleteTextures(1, &texture);
-
-	shader_destroy_program(sp);
 	image_deinit(&image);
 }

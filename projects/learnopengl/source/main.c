@@ -20,6 +20,7 @@ GLFWwindow *W;
 lua_State *L;
 enum program P = program_rotating_cube;
 
+u32 shader_program = 0;
 bool full_reload = true;
 bool quit = false;
 
@@ -87,6 +88,7 @@ main(int argc, char *argv[])
 	}
 
 	lua_close(L);
+	shader_destroy_program(shader_program);
 	window_destroy(W);
 	glfwTerminate();
 }

@@ -2,6 +2,7 @@
 #define LEARNOPENGL_COMMON_H
 
 #include "engine/scripting.h"
+#include "engine/shader.h"
 #include "engine/window.h"
 
 enum program
@@ -27,6 +28,7 @@ extern GLFWwindow *W;
 extern lua_State *L;
 extern bool full_reload;
 extern bool quit;
+extern u32 shader_program;
 
 void main_textured_square();
 void main_rotating_cube();
