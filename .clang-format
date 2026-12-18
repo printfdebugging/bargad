@@ -86,8 +86,15 @@ SortIncludes:
   # FilesBeforeFolders: true
 SortUsingDeclarations: true
 
-AttributeMacros:
-  ['attribute_malloc', 'attribute_alloc_size', 'attribute_maybe_unused']
+AttributeMacros: [
+	'attribute_malloc',
+	'attribute_alloc_size',
+	'attribute_maybe_unused'
+]
+
+StatementMacros: [
+	"LuaGetVecN"
+]
 
 Macros:
   - 'attribute_malloc=[[gnu::malloc]]'

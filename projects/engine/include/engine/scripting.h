@@ -4,6 +4,7 @@
 #include "engine/logger.h"
 #include "engine/types.h"
 
+#include "cglm/struct.h"
 #include "lauxlib.h"
 #include "lualib.h"
 
@@ -97,5 +98,23 @@ LuaSetString(lua_State *L, const char *name, const char *value)
 	lua_pushstring(L, value);
 	lua_setglobal(L, name);
 }
+
+#define LuaGetVecN(n) \
+	inline static vec##n##s \
+	LuaGetVec##n(lua_State *L, const char *name) \
+	{ \
+		vec##n##s v; \
+		lua_getglobal(L, name); \
+		for(i32 i = 1; i <= n; ++i) \
+		{ \
+			lua_rawgeti(L, -i, i); \
+			v.raw[i - 1] = (f32)lua_tonumber(L, -i); \
+		} \
+		return v; \
+	}
+
+LuaGetVecN(2)
+LuaGetVecN(3)
+LuaGetVecN(4)
 
 #endif
