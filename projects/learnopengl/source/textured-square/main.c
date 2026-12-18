@@ -13,7 +13,7 @@ static const char vshader_source[] = {
 };
 
 static const char fshader_source[] = {
-#embed "main.c.vert"
+#embed "main.c.frag"
 	, '\0'
 };
 
