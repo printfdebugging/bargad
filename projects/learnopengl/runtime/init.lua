@@ -19,6 +19,7 @@ rotating_cube_translate       = { 0.0, 0.0, -5.0 }
 rotating_cube_rotation_axis   = { 1.0, 1.0, 0.0 }
 rotating_cube_rotation_speed  = 40.0
 rotating_cube_scale           = { 100.0, 100.0, 100.0 }
+
 rotating_cube_ortho_enable    = true
 rotating_cube_ortho_left      = -600
 rotating_cube_ortho_right     = 600
@@ -26,9 +27,11 @@ rotating_cube_ortho_bottom    = -300
 rotating_cube_ortho_top       = 300
 rotating_cube_ortho_near      = 0.1
 rotating_cube_ortho_far       = 100
+
 rotating_cube_persp_near      = 0.1
 rotating_cube_persp_far       = 100
 rotating_cube_persp_angle     = 45.0
+
 rotating_cube_T0_PATH         = PROJECT_ASSETS .. "bargad.png"
 
 -- stylua: ignore end
