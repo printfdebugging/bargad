@@ -35,6 +35,23 @@ LuaAppendRuntimePath(lua_State *L, const char *path)
 }
 
 inline static void
+LuaClearPackageCache(lua_State *L)
+{
+	lua_getglobal(L, "package");
+	lua_getfield(L, -1, "loaded");
+	lua_pushnil(L);
+	while(lua_next(L, -2))
+	{
+		lua_pop(L, 1);
+		lua_pushvalue(L, -1);
+		lua_pushnil(L);
+		lua_rawset(L, -4);
+	}
+
+	lua_pop(L, 2);
+}
+
+inline static void
 LuaDeInit(lua_State *L)
 {
 	lua_close(L);
