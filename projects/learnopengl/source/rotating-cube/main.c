@@ -189,7 +189,7 @@ main_rotating_cube()
 
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(HexRGBA(0X00212bFF));
-	glUseProgram(sp);
+	shader_use_program(sp);
 
 	while(!glfwWindowShouldClose(W))
 	{
@@ -214,6 +214,10 @@ main_rotating_cube()
 		window_swap_buffers(W);
 	}
 
+	glDisable(GL_DEPTH_TEST);
+
+	shader_use_program(0);
+	glBindVertexArray(0);
 	glDeleteBuffers(1, &buffer_vertex);
 	glDeleteVertexArrays(1, &varray);
 	glDeleteTextures(1, &texture);

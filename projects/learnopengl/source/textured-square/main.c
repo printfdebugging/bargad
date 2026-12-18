@@ -149,7 +149,7 @@ main_textured_square()
 	glProgramUniform1i(sp, T0, (i32)texture_unit);
 
 	glClearColor(HexRGBA(0X00212bFF));
-	glUseProgram(sp);
+	shader_use_program(sp);
 
 	while(!glfwWindowShouldClose(W))
 	{
@@ -162,6 +162,8 @@ main_textured_square()
 		window_swap_buffers(W);
 	}
 
+	shader_use_program(0);
+	glBindVertexArray(0);
 	glDeleteBuffers(1, &buffer_vertex);
 	glDeleteBuffers(1, &buffer_color);
 	glDeleteBuffers(1, &buffer_uv);
