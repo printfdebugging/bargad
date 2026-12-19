@@ -88,6 +88,7 @@ window_CloseCB(GLFWwindow *w)
 void
 window_ScrollCB(GLFWwindow *w, f64 x, f64 y)
 {
+	camera_UpdateZoomCB((f32)x, (f32)y);
 }
 
 void
@@ -194,7 +195,12 @@ camera_UpdateDirectionCB(f32 x, f32 y)
 void
 camera_UpdateZoomCB(f32 x, f32 y)
 {
-	/* todo: */
+	perspective.angle -= y;
+
+	if(perspective.angle < 0.1f)
+		perspective.angle = 1.0f;
+	if(perspective.angle > 45.0f)
+		perspective.angle = 45.0f;
 }
 
 void
@@ -284,9 +290,6 @@ lua_LoadConfigs()
 void
 Run()
 {
-	f32 aspect = (f32)width / (f32)height;
-	f32 angle = glm_rad(perspective.angle);
-
 	glGenVertexArrays(1, &vertex_array);
 	glBindVertexArray(vertex_array);
 
@@ -325,13 +328,6 @@ Run()
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glProgramUniform1i(shader_program, locations.T0, (i32)texture_unit);
 
-	{
-		P = (mat4s) { GLM_MAT4_IDENTITY_INIT };
-		P = ortho_enable ? glms_ortho(orthographic.left, orthographic.right, orthographic.top, orthographic.bottom, orthographic.near, orthographic.far)
-										 : glms_perspective(angle, aspect, perspective.near, perspective.far);
-		glProgramUniformMatrix4fv(shader_program, locations.P, 1, GL_FALSE, P.col[0].raw);
-	}
-
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(HexRGBA(0X00212bFF));
 	shader_UseProgram(shader_program);
@@ -363,6 +359,14 @@ Run()
 			vec3s target = glms_vec3_add(C.position, C.front);
 			V = glms_lookat(C.position, target, C.up);
 			glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
+		}
+
+		{
+			const f32 aspect = (f32)width / (f32)height;
+			P = (mat4s) { GLM_MAT4_IDENTITY_INIT };
+			P = ortho_enable ? glms_ortho(orthographic.left, orthographic.right, orthographic.top, orthographic.bottom, orthographic.near, orthographic.far)
+											 : glms_perspective(glm_rad(perspective.angle), aspect, perspective.near, perspective.far);
+			glProgramUniformMatrix4fv(shader_program, locations.P, 1, GL_FALSE, P.col[0].raw);
 		}
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
