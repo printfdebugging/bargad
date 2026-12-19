@@ -43,6 +43,14 @@ struct PerspectiveProjection
 	f32 angle;
 };
 
+struct Camera
+{
+	vec3s position;       /* world coordinates of the camera */
+	vec3s face_direction; /* a unit direction vector */
+	vec3s up;             /* the y axis */
+	f32 speed;            /* movement speed */
+};
+
 struct UniformLocations
 {
 	i32 T0;
@@ -63,6 +71,7 @@ void deinit();
 struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
 struct UniformLocations locations = {};
+struct Camera camera = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -143,6 +152,31 @@ window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 void
 window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
+	{
+		if(glfwGetKey(W, GLFW_KEY_K) == GLFW_PRESS)
+		{
+			vec3s v = glms_vec3_scale(camera.face_direction, camera.speed);
+			camera.position = glms_vec3_add(camera.position, v);
+		}
+		if(glfwGetKey(W, GLFW_KEY_J) == GLFW_PRESS)
+		{
+			vec3s v = glms_vec3_scale(camera.face_direction, camera.speed);
+			camera.position = glms_vec3_sub(camera.position, v);
+		}
+		if(glfwGetKey(W, GLFW_KEY_H) == GLFW_PRESS)
+		{
+			vec3s v = glms_normalize(glms_cross(camera.face_direction, camera.up));
+			v = glms_vec3_scale(v, camera.speed);
+			camera.position = glms_vec3_sub(camera.position, v);
+		}
+		if(glfwGetKey(W, GLFW_KEY_L) == GLFW_PRESS)
+		{
+			vec3s v = glms_normalize(glms_cross(camera.face_direction, camera.up));
+			v = glms_vec3_scale(v, camera.speed);
+			camera.position = glms_vec3_add(camera.position, v);
+		}
+	}
+
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
 	{
 		glfwSetWindowShouldClose(w, GLFW_TRUE);
@@ -232,6 +266,13 @@ loadluaconfigs()
 		.angle = (f32)LuaGetNumber(L, "persp_angle"),
 	};
 
+	camera = (struct Camera) {
+		.position = LuaGetVec3(L, "camera_position"),
+		.face_direction = LuaGetVec3(L, "camera_face_direction"),
+		.up = LuaGetVec3(L, "camera_up"),
+		.speed = (f32)LuaGetNumber(L, "camera_speed"),
+	};
+
 	T0_PATH = LuaGetString(L, "T0_PATH");
 }
 
@@ -280,12 +321,6 @@ run()
 	glProgramUniform1i(shader_program, locations.T0, (i32)texture_unit);
 
 	{
-		V = (mat4s) { GLM_MAT4_IDENTITY_INIT };
-		V = glms_translate(V, translate);
-		glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
-	}
-
-	{
 		P = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 		P = ortho_enable ? glms_ortho(orthographic.left, orthographic.right, orthographic.top, orthographic.bottom, orthographic.near, orthographic.far)
 										 : glms_perspective(angle, aspect, perspective.near, perspective.far);
@@ -310,6 +345,12 @@ run()
 			M = glms_rotate(M, rotation, rotation_axis);
 			M = glms_scale(M, scale);
 			glProgramUniformMatrix4fv(shader_program, locations.M, 1, GL_FALSE, M.col[0].raw);
+		}
+
+		{
+			vec3s target = glms_vec3_add(camera.position, camera.face_direction);
+			V = glms_lookat(camera.position, target, camera.up);
+			glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
 		}
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

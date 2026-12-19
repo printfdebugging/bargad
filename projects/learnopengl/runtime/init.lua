@@ -10,10 +10,10 @@ end
 
 -- stylua: ignore start
 
-translate       = { 0.0, 0.0, -500.0 }
+translate       = { 0.0, 0.0, -5.0 }
 rotation_axis   = { 1.0, 1.0, 0.0 }
 rotation_speed  = 40.0
-scale           = { 100.0, 100.0, 100.0 }
+scale           = { 1.0, 1.0, 1.0 }
 
 ortho_enable    = false
 ortho_left      = -600
@@ -26,6 +26,11 @@ ortho_far       = 1000
 persp_near      = 0.1
 persp_far       = 1000
 persp_angle     = 45.0
+
+camera_position         = { 0.0, 0.0,  3.0 }
+camera_up               = { 0.0, 1.0,  0.0 }
+camera_face_direction   = { 0.0, 0.0, -1.0 }
+camera_speed            = 0.05
 
 T0_PATH         = PROJECT_ASSETS .. "bargad.png"
 
