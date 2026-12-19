@@ -30,7 +30,7 @@ persp_angle     = 45.0
 camera_position         = { 0.0, 0.0,  3.0 }
 camera_up               = { 0.0, 1.0,  0.0 }
 camera_face_direction   = { 0.0, 0.0, -1.0 }
-camera_speed            = 0.05
+camera_speed            = 5
 
 T0_PATH         = PROJECT_ASSETS .. "bargad.png"
 

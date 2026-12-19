@@ -51,6 +51,13 @@ struct Camera
 	f32 speed;            /* movement speed */
 };
 
+struct FrameTime
+{
+	f32 now;
+	f32 last;
+	f32 delta;
+};
+
 struct UniformLocations
 {
 	i32 T0;
@@ -67,11 +74,12 @@ void init();
 void loadluaconfigs();
 void run();
 void deinit();
+void UpdateCameraPositionCB();
+void UpdateFrameTime();
 
 struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
 struct UniformLocations locations = {};
-struct Camera camera = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -79,6 +87,8 @@ mat4s P = { GLM_MAT4_IDENTITY_INIT };
 
 GLFWwindow *W;
 lua_State *L;
+struct Camera C = {};
+struct FrameTime T = {};
 u32 shader_program = 0;
 bool fullreload = true;
 bool quit = false;
@@ -152,31 +162,6 @@ window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 void
 window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
-	{
-		if(glfwGetKey(W, GLFW_KEY_K) == GLFW_PRESS)
-		{
-			vec3s v = glms_vec3_scale(camera.face_direction, camera.speed);
-			camera.position = glms_vec3_add(camera.position, v);
-		}
-		if(glfwGetKey(W, GLFW_KEY_J) == GLFW_PRESS)
-		{
-			vec3s v = glms_vec3_scale(camera.face_direction, camera.speed);
-			camera.position = glms_vec3_sub(camera.position, v);
-		}
-		if(glfwGetKey(W, GLFW_KEY_H) == GLFW_PRESS)
-		{
-			vec3s v = glms_normalize(glms_cross(camera.face_direction, camera.up));
-			v = glms_vec3_scale(v, camera.speed);
-			camera.position = glms_vec3_sub(camera.position, v);
-		}
-		if(glfwGetKey(W, GLFW_KEY_L) == GLFW_PRESS)
-		{
-			vec3s v = glms_normalize(glms_cross(camera.face_direction, camera.up));
-			v = glms_vec3_scale(v, camera.speed);
-			camera.position = glms_vec3_add(camera.position, v);
-		}
-	}
-
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
 	{
 		glfwSetWindowShouldClose(w, GLFW_TRUE);
@@ -193,6 +178,42 @@ window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
 		fullreload = true;
+}
+
+void
+UpdateFrameTime()
+{
+	T.now = (f32)glfwGetTime();
+	T.delta = T.now - T.last;
+	T.last = T.now;
+}
+
+void
+UpdateCameraPositionCB()
+{
+	const f32 speed = C.speed * T.delta;
+	if(glfwGetKey(W, GLFW_KEY_K) == GLFW_PRESS)
+	{
+		vec3s v = glms_vec3_scale(C.face_direction, speed);
+		C.position = glms_vec3_add(C.position, v);
+	}
+	if(glfwGetKey(W, GLFW_KEY_J) == GLFW_PRESS)
+	{
+		vec3s v = glms_vec3_scale(C.face_direction, speed);
+		C.position = glms_vec3_sub(C.position, v);
+	}
+	if(glfwGetKey(W, GLFW_KEY_H) == GLFW_PRESS)
+	{
+		vec3s v = glms_normalize(glms_cross(C.face_direction, C.up));
+		v = glms_vec3_scale(v, speed);
+		C.position = glms_vec3_sub(C.position, v);
+	}
+	if(glfwGetKey(W, GLFW_KEY_L) == GLFW_PRESS)
+	{
+		vec3s v = glms_normalize(glms_cross(C.face_direction, C.up));
+		v = glms_vec3_scale(v, speed);
+		C.position = glms_vec3_add(C.position, v);
+	}
 }
 
 void
@@ -266,7 +287,7 @@ loadluaconfigs()
 		.angle = (f32)LuaGetNumber(L, "persp_angle"),
 	};
 
-	camera = (struct Camera) {
+	C = (struct Camera) {
 		.position = LuaGetVec3(L, "camera_position"),
 		.face_direction = LuaGetVec3(L, "camera_face_direction"),
 		.up = LuaGetVec3(L, "camera_up"),
@@ -333,14 +354,17 @@ run()
 
 	while(!glfwWindowShouldClose(W))
 	{
+		UpdateFrameTime();
+
 		if(fullreload)
 			break;
 
 		window_poll_events();
 
+		UpdateCameraPositionCB();
+
 		{
-			f32 t = (f32)glfwGetTime();
-			f32 rotation = glm_rad(rotation_speed * t);
+			f32 rotation = glm_rad(rotation_speed * T.now);
 			M = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			M = glms_rotate(M, rotation, rotation_axis);
 			M = glms_scale(M, scale);
@@ -348,8 +372,8 @@ run()
 		}
 
 		{
-			vec3s target = glms_vec3_add(camera.position, camera.face_direction);
-			V = glms_lookat(camera.position, target, camera.up);
+			vec3s target = glms_vec3_add(C.position, C.face_direction);
+			V = glms_lookat(C.position, target, C.up);
 			glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
 		}
 
