@@ -29,7 +29,7 @@ persp_angle     = 45.0
 
 camera_position         = { 0.0, 0.0,  3.0 }
 camera_up               = { 0.0, 1.0,  0.0 }
-camera_face_direction   = { 0.0, 0.0, -1.0 }
+camera_front            = { 0.0, 0.0, -1.0 }
 camera_speed            = 5
 camera_pitch            = 0.0
 camera_yaw              = -90.0

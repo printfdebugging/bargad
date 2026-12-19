@@ -1,4 +1,5 @@
 #include "data.h"
+#include "types.h"
 
 #include "engine/features.h"
 #include "engine/image.h"
@@ -6,66 +7,8 @@
 #include "engine/macros.h"
 #include "engine/scripting.h"
 #include "engine/shader.h"
-#include "engine/window.h"
-
-#include "cglm/struct.h"
 
 #include <stdlib.h>
-
-static void window_scroll_callback(GLFWwindow *w, f64 x, f64 y);
-static void window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 height);
-static void window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y);
-static void window_error_callback(int code, const char *description);
-static void window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
-static void window_close_callback_shared(GLFWwindow *w);
-
-enum VertexAttributeType
-{
-	VERTEX_ATTRIBUTE_TYPE_POSITION,
-	VERTEX_ATTRIBUTE_TYPE_COLOR,
-	VERTEX_ATTRIBUTE_TYPE_UV,
-};
-
-struct OrthographicProjection
-{
-	f32 left;
-	f32 right;
-	f32 bottom;
-	f32 top;
-	f32 near;
-	f32 far;
-};
-
-struct PerspectiveProjection
-{
-	f32 near;
-	f32 far;
-	f32 angle;
-};
-
-struct Camera
-{
-	vec3s position;       /* world coordinates of the camera */
-	vec3s face_direction; /* a unit direction vector */
-	vec3s up;             /* the y axis */
-	f32 speed;            /* movement speed */
-	f32 pitch;
-	f32 yaw;
-	f32 sensitivity;
-};
-
-struct FrameTime
-{
-	f32 now;
-	f32 last;
-	f32 delta;
-};
-
-struct UniformLocations
-{
-	i32 T0;
-	i32 M, V, P;
-};
 
 static const char *attributes[] = {
 	[VERTEX_ATTRIBUTE_TYPE_POSITION] = "position",
@@ -73,16 +16,12 @@ static const char *attributes[] = {
 	[VERTEX_ATTRIBUTE_TYPE_UV] = "uv",
 };
 
-void init();
-void loadluaconfigs();
-void run();
-void deinit();
-void UpdateCameraPositionCB();
-void UpdateFrameTime();
-
 struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
 struct UniformLocations locations = {};
+struct Camera C = {};
+struct FrameTime T = {};
+struct Image img = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -90,24 +29,23 @@ mat4s P = { GLM_MAT4_IDENTITY_INIT };
 
 GLFWwindow *W;
 lua_State *L;
-struct Camera C = {};
-struct FrameTime T = {};
-u32 shader_program = 0;
 bool fullreload = true;
 bool quit = false;
 const i32 width = 1200;
 const i32 height = 600;
+f32 mouse_lastx;
+f32 mouse_lasty;
 
-u32 varray = 0;
-u32 buffer_vertex = 0;
-image img = { 0 };
+u32 vertex_array = 0;
+u32 vertex_buffer = 0;
 u32 texture;
 u32 texture_unit = 0;
+u32 shader_program = 0;
 
 vec3s translate;
 vec3s rotation_axis;
-f32 rotation_speed;
 vec3s scale;
+f32 rotatin_speed;
 bool ortho_enable;
 
 const char *T0_PATH;
@@ -115,22 +53,23 @@ const char *T0_PATH;
 static const char *VERT_SHADER_PATH = __FILE__ ".vert";
 static const char *FRAG_SHADER_PATH = __FILE__ ".frag";
 
-static struct window_options wo = {
+static struct WindowOptions wo = {
 	.userdata = NULL,
-	.properties = (struct window_properties) {
+	.properties = (struct WindowProperties) {
 		.width = width,
 		.height = height,
 		.title = "GLFWwindow",
+		.cursor_input_mode = GLFW_CURSOR_DISABLED,
 	},
-	.callbacks = (struct window_callbacks) {
-		.cursor_position = window_cursor_position_callback,
-		.scroll = window_scroll_callback,
-		.framebuffer_resize = window_framebuffer_resize_callback,
-		.key = window_key_callback,
-		.error = window_error_callback,
-		.close = window_close_callback_shared,
+	.callbacks = (struct WindowCallbacks) {
+		.cursor_position = window_CursorPositionChangeCB,
+		.scroll = window_ScrollCB,
+		.framebuffer_resize = window_FramebufferResizeCB,
+		.key = window_KeyEventCB,
+		.error = window_ErrorCB,
+		.close = window_CloseCB,
 	},
-	.attributes = (struct window_attributes) {
+	.attributes = (struct WindowAttributes) {
 		.resizable = false,
 		.scalable = true,
 		.decorated = true,
@@ -140,30 +79,31 @@ static struct window_options wo = {
 };
 
 void
-window_close_callback_shared(GLFWwindow *w)
+window_CloseCB(GLFWwindow *w)
 {
 	quit = true;
 	glfwSetWindowShouldClose(w, GLFW_TRUE);
 }
 
 void
-window_scroll_callback(GLFWwindow *w, f64 x, f64 y)
+window_ScrollCB(GLFWwindow *w, f64 x, f64 y)
 {
 }
 
 void
-window_framebuffer_resize_callback(GLFWwindow *w, i32 fbwidth, i32 fbheight)
+window_FramebufferResizeCB(GLFWwindow *w, i32 fbwidth, i32 fbheight)
 {
 	glViewport(0, 0, fbwidth, fbheight);
 }
 
 void
-window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
+window_CursorPositionChangeCB(GLFWwindow *w, f64 x, f64 y)
 {
+	camera_UpdateDirectionCB((f32)x, (f32)y);
 }
 
 void
-window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
+window_KeyEventCB(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
 	{
@@ -174,9 +114,9 @@ window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 
 	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
 	{
-		LuaClearPackageCache(L);
-		LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
-		loadluaconfigs();
+		lua_ClearPackageCache(L);
+		lua_LoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
+		lua_LoadConfigs();
 	}
 
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
@@ -184,7 +124,7 @@ window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 }
 
 void
-UpdateFrameTime()
+frame_UpdateTime()
 {
 	T.now = (f32)glfwGetTime();
 	T.delta = T.now - T.last;
@@ -192,149 +132,187 @@ UpdateFrameTime()
 }
 
 void
-UpdateCameraPositionCB()
+camera_UpdatePositionCB()
 {
 	const f32 speed = C.speed * T.delta;
-	if(glfwGetKey(W, GLFW_KEY_K) == GLFW_PRESS)
+	if(glfwGetKey(W, GLFW_KEY_E) == GLFW_PRESS)
 	{
-		vec3s v = glms_vec3_scale(C.face_direction, speed);
+		vec3s v = glms_vec3_scale(C.front, speed);
 		C.position = glms_vec3_add(C.position, v);
 	}
-	if(glfwGetKey(W, GLFW_KEY_J) == GLFW_PRESS)
+	if(glfwGetKey(W, GLFW_KEY_D) == GLFW_PRESS)
 	{
-		vec3s v = glms_vec3_scale(C.face_direction, speed);
+		vec3s v = glms_vec3_scale(C.front, speed);
 		C.position = glms_vec3_sub(C.position, v);
 	}
-	if(glfwGetKey(W, GLFW_KEY_H) == GLFW_PRESS)
+	if(glfwGetKey(W, GLFW_KEY_S) == GLFW_PRESS)
 	{
-		vec3s v = glms_normalize(glms_cross(C.face_direction, C.up));
+		vec3s v = glms_normalize(glms_cross(C.front, C.up));
 		v = glms_vec3_scale(v, speed);
 		C.position = glms_vec3_sub(C.position, v);
 	}
-	if(glfwGetKey(W, GLFW_KEY_L) == GLFW_PRESS)
+	if(glfwGetKey(W, GLFW_KEY_F) == GLFW_PRESS)
 	{
-		vec3s v = glms_normalize(glms_cross(C.face_direction, C.up));
+		vec3s v = glms_normalize(glms_cross(C.front, C.up));
 		v = glms_vec3_scale(v, speed);
 		C.position = glms_vec3_add(C.position, v);
 	}
 }
 
+static bool firstmouse = true;
+
 void
-window_error_callback(i32 code, const char *description)
+camera_UpdateDirectionCB(f32 x, f32 y)
+{
+	if(firstmouse)
+	{
+		mouse_lastx = x;
+		mouse_lasty = y;
+		firstmouse = false;
+	}
+
+	f32 xoffset = x - mouse_lastx;
+	f32 yoffset = mouse_lasty - y;
+	mouse_lastx = x;
+	mouse_lasty = y;
+
+	xoffset *= C.sensitivity;
+	yoffset *= C.sensitivity;
+	C.yaw += xoffset;
+	C.pitch += yoffset;
+
+	if(C.pitch > 89.0f)
+		C.pitch = 89.0f;
+	if(C.pitch < -89.0f)
+		C.pitch = -89.0f;
+
+	C.front.x = (f32)(cos(glm_rad(C.yaw)) * cos(glm_rad(C.pitch)));
+	C.front.y = (f32)(sin(glm_rad(C.pitch)));
+	C.front.z = (f32)(sin(glm_rad(C.yaw)) * cos(glm_rad(C.pitch)));
+}
+
+void
+camera_UpdateZoomCB(f32 x, f32 y)
+{
+	/* todo: */
+}
+
+void
+window_ErrorCB(i32 code, const char *description)
 {
 	LOG_ERROR("[code: %i], description: %s\n", code, description);
 }
 
 void
-init()
+Init()
 {
-	W = window_create(wo);
-	L = LuaInit(true);
-	LuaAppendRuntimePath(L, APPLICATION_LUA_RUNTIME_PATH "?.lua");
-	LuaAppendRuntimePath(L, PROJECT_LUA_RUNTIME_PATH "?.lua");
-	LuaSetString(L, "PROJECT_ASSETS", PROJECT_ASSETS);
-	LuaSetString(L, "APPLICATION_ASSETS", APPLICATION_ASSETS);
-	LuaSetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
-	LuaSetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
+	W = window_Create(wo);
+	L = lua_Init(true);
+	lua_AppendRuntimePath(L, APPLICATION_LUA_RUNTIME_PATH "?.lua");
+	lua_AppendRuntimePath(L, PROJECT_LUA_RUNTIME_PATH "?.lua");
+	lua_SetString(L, "PROJECT_ASSETS", PROJECT_ASSETS);
+	lua_SetString(L, "APPLICATION_ASSETS", APPLICATION_ASSETS);
+	lua_SetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
+	lua_SetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
 }
 
 void
-deinit()
+DeInit()
 {
-	LuaDeInit(L);
-	window_destroy(W);
+	lua_DeInit(L);
+	window_Destroy(W);
 	glfwTerminate();
 }
 
 int
 main(int argc, char *argv[])
 {
-	init();
+	Init();
 	while(!quit)
 	{
 		if(fullreload)
 		{
-			LuaClearPackageCache(L);
-			LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
-			loadluaconfigs();
+			lua_ClearPackageCache(L);
+			lua_LoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
+			lua_LoadConfigs();
 			fullreload = false;
 		}
 
-		run();
+		Run();
 	}
 
-	deinit();
+	DeInit();
 }
 
 void
-loadluaconfigs()
+lua_LoadConfigs()
 {
 	translate = LuaGetVec3(L, "translate");
 	rotation_axis = LuaGetVec3(L, "rotation_axis");
-	rotation_speed = (f32)LuaGetNumber(L, "rotation_speed");
+	rotatin_speed = (f32)lua_GetNumber(L, "rotation_speed");
 	scale = LuaGetVec3(L, "scale");
-	ortho_enable = LuaGetBoolean(L, "ortho_enable");
+	ortho_enable = lua_GetBoolean(L, "ortho_enable");
 
 	orthographic = (struct OrthographicProjection) {
-		.left = (f32)LuaGetNumber(L, "ortho_left"),
-		.right = (f32)LuaGetNumber(L, "ortho_right"),
-		.bottom = (f32)LuaGetNumber(L, "ortho_bottom"),
-		.top = (f32)LuaGetNumber(L, "ortho_top"),
-		.near = (f32)LuaGetNumber(L, "ortho_near"),
-		.far = (f32)LuaGetNumber(L, "ortho_far"),
+		.left = (f32)lua_GetNumber(L, "ortho_left"),
+		.right = (f32)lua_GetNumber(L, "ortho_right"),
+		.bottom = (f32)lua_GetNumber(L, "ortho_bottom"),
+		.top = (f32)lua_GetNumber(L, "ortho_top"),
+		.near = (f32)lua_GetNumber(L, "ortho_near"),
+		.far = (f32)lua_GetNumber(L, "ortho_far"),
 	};
 
 	perspective = (struct PerspectiveProjection) {
-		.near = (f32)LuaGetNumber(L, "persp_near"),
-		.far = (f32)LuaGetNumber(L, "persp_far"),
-		.angle = (f32)LuaGetNumber(L, "persp_angle"),
+		.near = (f32)lua_GetNumber(L, "persp_near"),
+		.far = (f32)lua_GetNumber(L, "persp_far"),
+		.angle = (f32)lua_GetNumber(L, "persp_angle"),
 	};
 
 	C = (struct Camera) {
 		.position = LuaGetVec3(L, "camera_position"),
-		.face_direction = LuaGetVec3(L, "camera_face_direction"),
+		.front = LuaGetVec3(L, "camera_front"),
 		.up = LuaGetVec3(L, "camera_up"),
-		.speed = (f32)LuaGetNumber(L, "camera_speed"),
-		.pitch = (f32)LuaGetNumber(L, "camera_pitch"),
-		.yaw = (f32)LuaGetNumber(L, "camera_yaw"),
-		.sensitivity = (f32)LuaGetNumber(L, "camera_sensitivity"),
+		.speed = (f32)lua_GetNumber(L, "camera_speed"),
+		.pitch = (f32)lua_GetNumber(L, "camera_pitch"),
+		.yaw = (f32)lua_GetNumber(L, "camera_yaw"),
+		.sensitivity = (f32)lua_GetNumber(L, "camera_sensitivity"),
 	};
 
-	T0_PATH = LuaGetString(L, "T0_PATH");
+	T0_PATH = lua_GetString(L, "T0_PATH");
 }
 
 void
-run()
+Run()
 {
 	f32 aspect = (f32)width / (f32)height;
 	f32 angle = glm_rad(perspective.angle);
 
-	glGenVertexArrays(1, &varray);
-	glBindVertexArray(varray);
+	glGenVertexArrays(1, &vertex_array);
+	glBindVertexArray(vertex_array);
 
-	glGenBuffers(1, &buffer_vertex);
-	glBindBuffer(GL_ARRAY_BUFFER, buffer_vertex);
+	glGenBuffers(1, &vertex_buffer);
+	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 	glVertexAttribPointer(VERTEX_ATTRIBUTE_TYPE_POSITION, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)0);
 	glVertexAttribPointer(VERTEX_ATTRIBUTE_TYPE_UV, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)(3 * sizeof(f32)));
 	glEnableVertexAttribArray(VERTEX_ATTRIBUTE_TYPE_POSITION);
 	glEnableVertexAttribArray(VERTEX_ATTRIBUTE_TYPE_UV);
 
-	const char *VERT_SHADER_SOURCE = LuaGetString(L, "VERT_SHADER_SOURCE");
-	const char *FRAG_SHADER_SOURCE = LuaGetString(L, "FRAG_SHADER_SOURCE");
-	u32 sp = shader_create_program(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
+	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
+	const char *FRAG_SHADER_SOURCE = lua_GetString(L, "FRAG_SHADER_SOURCE");
+	u32 sp = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
 	if(sp != 0)
 		shader_program = sp;
 
 	locations = (struct UniformLocations) {
-		.T0 = shader_get_location(shader_program, "T0"),
-		.M = shader_get_location(shader_program, "M"),
-		.V = shader_get_location(shader_program, "V"),
-		.P = shader_get_location(shader_program, "P"),
+		.T0 = shader_GetLocation(shader_program, "T0"),
+		.M = shader_GetLocation(shader_program, "M"),
+		.V = shader_GetLocation(shader_program, "V"),
+		.P = shader_GetLocation(shader_program, "P"),
 	};
 
-	image_init_from_file(&img, T0_PATH);
-	u64 imgfmt = image_format_from_channels(img.ch);
+	image_InitFromFile(&img, T0_PATH);
+	u64 imgfmt = image_GetChannelsFromFormat(img.ch);
 
 	glActiveTexture(GL_TEXTURE0 + texture_unit);
 	glGenTextures(1, &texture);
@@ -356,21 +334,21 @@ run()
 
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(HexRGBA(0X00212bFF));
-	shader_use_program(shader_program);
+	shader_UseProgram(shader_program);
 
-	while(!glfwWindowShouldClose(W))
+	while(!window_ShouldClose(W))
 	{
-		UpdateFrameTime();
+		frame_UpdateTime();
 
 		if(fullreload)
 			break;
 
-		window_poll_events();
+		window_PollEvents();
 
-		UpdateCameraPositionCB();
+		camera_UpdatePositionCB();
 
 		{
-			f32 rotation = glm_rad(rotation_speed * T.now);
+			f32 rotation = glm_rad(rotatin_speed * T.now);
 			M = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			M = glms_rotate(M, rotation, rotation_axis);
 			M = glms_scale(M, scale);
@@ -378,24 +356,28 @@ run()
 		}
 
 		{
-			vec3s target = glms_vec3_add(C.position, C.face_direction);
+			C.front.x = (f32)(cos(glm_rad(C.yaw)) * cos(glm_rad(C.pitch)));
+			C.front.y = (f32)(sin(glm_rad(C.pitch)));
+			C.front.z = (f32)(sin(glm_rad(C.yaw)) * cos(glm_rad(C.pitch)));
+
+			vec3s target = glms_vec3_add(C.position, C.front);
 			V = glms_lookat(C.position, target, C.up);
 			glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
 		}
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
-		window_swap_buffers(W);
+		window_SwapBuffers(W);
 	}
 
 	glDisable(GL_DEPTH_TEST);
-
-	shader_use_program(0);
-	shader_destroy_program(shader_program);
-
 	glBindVertexArray(0);
-	glDeleteBuffers(1, &buffer_vertex);
-	glDeleteVertexArrays(1, &varray);
+	glDeleteBuffers(1, &vertex_buffer);
+	glDeleteVertexArrays(1, &vertex_array);
 	glDeleteTextures(1, &texture);
-	image_deinit(&img);
+
+	shader_UseProgram(0);
+	shader_DestroyProgram(shader_program);
+
+	image_DeInit(&img);
 }
