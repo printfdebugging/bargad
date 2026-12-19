@@ -16,6 +16,7 @@ struct window_options
 		i32 width;
 		i32 height;
 		const char *title;
+		i32 cursor_input_mode;
 	} properties;
 
 	struct window_callbacks

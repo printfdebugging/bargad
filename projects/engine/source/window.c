@@ -42,7 +42,7 @@ window_create(struct window_options wo)
 
 	glfwMakeContextCurrent(w);
 	gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-	glfwSetInputMode(w, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	glfwSetInputMode(w, GLFW_CURSOR, wo.properties.cursor_input_mode);
 	glfwSwapInterval(1);
 
 #	if defined(_WIN32)
