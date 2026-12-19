@@ -6,12 +6,12 @@
 
 #include <stddef.h>
 
-struct pool
+struct Pool
 {
 	u8 *beg;
 	u8 *cur;
 	u8 *end;
-	struct pool_options
+	struct PoolOptions
 	{
 		u64 alignment;
 		u64 chunksz;
@@ -25,7 +25,7 @@ struct pool
  * - Reserves `options.reserve` size virtual address space
  * - Commits `options.chunksize` for the initial capacity
  */
-bool pool_init(struct pool *p, struct pool_options o);
+bool pool_Init(struct Pool *p, struct PoolOptions o);
 
 /*!
  * @brief `pool_allocate`
@@ -35,7 +35,7 @@ bool pool_init(struct pool *p, struct pool_options o);
  */
 attribute_malloc
 attribute_alloc_size(2)
-void *pool_allocate(struct pool *p, u64 sz);
+void *pool_Allocate(struct Pool *p, u64 sz);
 
 /*!
  * @brief `pool_reset`
@@ -43,13 +43,13 @@ void *pool_allocate(struct pool *p, u64 sz);
  * - Does not free the memory, for that use pool_deinit(p);
  * - Used with small, temporary pools.
  */
-void pool_reset(struct pool *p);
+void pool_Reset(struct Pool *p);
 
 /*!
  * @brief `pool_deinit`
  * - Unmaps the address space page mappings
  * - Does not free the pool itself
  */
-void pool_deinit(struct pool *p);
+void pool_DeInit(struct Pool *p);
 
 #endif

@@ -10,7 +10,7 @@
 #define __profiler_slot_name           __profiler_concat(profiler_slot_, __LINE__)
 
 static inline f64
-profiler_now_ms(void)
+profiler_NowMs(void)
 {
 	struct timespec now;
 	timespec_get(&now, TIME_UTC);
@@ -23,22 +23,19 @@ profiler_now_ms(void)
  * - Prints warnings when the execution time exceeds `max_allowed_ms`.
  * - eg. profiler_profile_max("foo", 20) { ... }
  */
-#define profiler_profile_max(block_name, max_allowed_ms) \
-	static struct profiler_slot __profiler_slot_name = { \
+#define profiler_ProfileMax(block_name, max_allowed_ms) \
+	static struct ProfilerSlot __profiler_slot_name = { \
 		.name = (block_name), \
 		.file = __FILE__, \
 		.line = __LINE__, \
 		.ms.limit = (max_allowed_ms) \
 	}; \
-	for(f64 start = profiler_now_ms(), elapsed = -1; elapsed < 0; elapsed = profiler_now_ms() - start, profiler_add(&__profiler_slot_name, elapsed))
+	for(f64 start = profiler_NowMs(), elapsed = -1; elapsed < 0; elapsed = profiler_NowMs() - start, profiler_Add(&__profiler_slot_name, elapsed))
 
-/*!
- * @brief `profiler_profile`
- */
-#define profiler_profile(block_name) \
-	profiler_profile_max(block_name, 0.0)
+#define profiler_Profile(block_name) \
+	profiler_ProfileMax(block_name, 0.0)
 
-struct profiler_slot
+struct ProfilerSlot
 {
 	const char *name;
 	const char *file;
@@ -52,11 +49,11 @@ struct profiler_slot
 	} ms;
 
 	i64 call_count;
-	struct profiler_slot *next;
+	struct ProfilerSlot *next;
 };
 
-void profiler_add(struct profiler_slot *slot, f64 elapsed_ms);
-void profiler_frame(void);
-void profiler_report(void);
+void profiler_Add(struct ProfilerSlot *slot, f64 elapsed_ms);
+void profiler_Frame(void);
+void profiler_Report(void);
 
 #endif

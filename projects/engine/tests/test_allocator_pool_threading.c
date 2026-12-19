@@ -12,7 +12,7 @@
 struct thread_context
 {
 	u64 number;
-	struct pool pool;
+	struct Pool pool;
 };
 
 void
@@ -21,7 +21,7 @@ thread_writer(void *arg)
 	struct thread_context *ctx = arg;
 	for(u64 idx = 0; idx < 16'000; ++idx)
 	{
-		u64 *integer = pool_allocate(&ctx->pool, sizeof(u64));
+		u64 *integer = pool_Allocate(&ctx->pool, sizeof(u64));
 		*integer = idx;
 	}
 }
@@ -48,7 +48,7 @@ test_allocator_pool_threading(int argc, char *argv[])
 	uv_thread_t threads[procs];
 	struct thread_context contexts[procs];
 
-	struct pool_options options = {
+	struct PoolOptions options = {
 		.alignment = sizeof(u64),
 		.chunksz = 64u * KB,
 		.reserve = 1u * MB,
@@ -57,7 +57,7 @@ test_allocator_pool_threading(int argc, char *argv[])
 	for(u64 proc = 0; proc < procs; ++proc)
 	{
 		contexts[proc].number = proc;
-		if(!pool_init(&contexts[proc].pool, options))
+		if(!pool_Init(&contexts[proc].pool, options))
 			return EXIT_FAILURE;
 	}
 
@@ -71,7 +71,7 @@ test_allocator_pool_threading(int argc, char *argv[])
 		uv_thread_join(&threads[proc]);
 
 	for(u64 proc = 0; proc < procs; ++proc)
-		pool_deinit(&contexts[proc].pool);
+		pool_DeInit(&contexts[proc].pool);
 
 	return EXIT_SUCCESS;
 }

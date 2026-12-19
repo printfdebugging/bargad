@@ -42,8 +42,16 @@ code .     # Open in VSCode
 [extensions.json]: ./tooling/vscode/.vscode/extensions.json
 [.vscode]: ./tooling/vscode/.vscode
 
-## LLM Policy
+## Style
+- Types: `VertexAttribute`
+- Enums: `VERTEX_ATTRIBUTE_TYPE_POSITION`
+- Functions: `renderer_SetVertexAttributes` 
+- Members, parameters, local/global variables use snake-case.
+- Use short names wherever obvious like `GLFWwindow *w` in glfw callbacks, or `lua_State *L` in lua wrappers
+- Avoid typedefs on enums/structs, fine for function pointers, or opaque handles.
+- Avoid opaque handles
 
+## LLM Policy
 - It's not about LLMs, technology itself is quite neutral
 - It's about the behaviours it makes convenient, like passive illusion of progress
 - It doesn't make you more creative or rigorous, you produce average code and miss out on insights

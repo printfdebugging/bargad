@@ -11,7 +11,7 @@
 static bool windows_get_dark_mode();
 #endif
 
-static void window_set_hints(struct window_options wo);
+static void window_set_hints(struct WindowOptions wo);
 
 #if defined(DEBUG)
 static void opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param);
@@ -19,7 +19,7 @@ static void window_setup_debug_callback();
 #endif
 
 GLFWwindow *
-window_create(struct window_options wo)
+window_Create(struct WindowOptions wo)
 {
 #if defined(__APPLE__)
 	LOG_ERROR("We do not support APPLE as APPLE doesn't support OpenGL 4.6\n");
@@ -51,7 +51,7 @@ window_create(struct window_options wo)
 	DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &value, sizeof(value));
 #	endif
 
-	window_setup_callbacks(w, wo.callbacks);
+	window_SetupCallbacks(w, wo.callbacks);
 	glfwSetWindowUserPointer(w, wo.userdata);
 
 	return w;
@@ -59,7 +59,7 @@ window_create(struct window_options wo)
 }
 
 void
-window_get_bounds(GLFWwindow *w, i32 *width, i32 *height)
+window_GetBounds(GLFWwindow *w, i32 *width, i32 *height)
 {
 	if(!w)
 	{
@@ -70,25 +70,25 @@ window_get_bounds(GLFWwindow *w, i32 *width, i32 *height)
 }
 
 void
-window_destroy(GLFWwindow *w)
+window_Destroy(GLFWwindow *w)
 {
 	glfwDestroyWindow(w);
 }
 
 void
-window_poll_events()
+window_PollEvents()
 {
 	glfwPollEvents();
 }
 
 void
-window_swap_buffers(GLFWwindow *w)
+window_SwapBuffers(GLFWwindow *w)
 {
 	glfwSwapBuffers(w);
 }
 
 void
-window_setup_callbacks(GLFWwindow *w, struct window_callbacks wc)
+window_SetupCallbacks(GLFWwindow *w, struct WindowCallbacks wc)
 {
 	glfwSetCursorPosCallback(w, wc.cursor_position);
 	glfwSetScrollCallback(w, wc.scroll);
@@ -103,7 +103,7 @@ window_setup_callbacks(GLFWwindow *w, struct window_callbacks wc)
 }
 
 static void
-window_set_hints(struct window_options wo)
+window_set_hints(struct WindowOptions wo)
 {
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);

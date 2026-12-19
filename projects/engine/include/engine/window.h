@@ -7,11 +7,11 @@
 
 #include "GLFW/glfw3.h"
 
-struct window_userdata;
+struct WindowUserdata;
 
-struct window_options
+struct WindowOptions
 {
-	struct window_properties
+	struct WindowProperties
 	{
 		i32 width;
 		i32 height;
@@ -19,7 +19,7 @@ struct window_options
 		i32 cursor_input_mode;
 	} properties;
 
-	struct window_callbacks
+	struct WindowCallbacks
 	{
 		GLFWcursorposfun cursor_position;
 		GLFWscrollfun scroll;
@@ -29,7 +29,7 @@ struct window_options
 		GLFWwindowclosefun close;
 	} callbacks;
 
-	struct window_attributes
+	struct WindowAttributes
 	{
 		bool resizable;
 		bool scalable;
@@ -38,15 +38,15 @@ struct window_options
 		i32 samples;
 	} attributes;
 
-	struct window_userdata *userdata;
+	struct WindowUserdata *userdata;
 };
 
-GLFWwindow *window_create(struct window_options wo);
+GLFWwindow *window_Create(struct WindowOptions wo);
 
-void window_destroy(GLFWwindow *w);
-void window_get_bounds(GLFWwindow *w, i32 *width, i32 *height);
-void window_swap_buffers(GLFWwindow *w);
-void window_poll_events();
-void window_setup_callbacks(GLFWwindow *w, struct window_callbacks wc);
+void window_Destroy(GLFWwindow *w);
+void window_GetBounds(GLFWwindow *w, i32 *width, i32 *height);
+void window_SwapBuffers(GLFWwindow *w);
+void window_PollEvents();
+void window_SetupCallbacks(GLFWwindow *w, struct WindowCallbacks wc);
 
 #endif

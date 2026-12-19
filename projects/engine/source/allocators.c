@@ -6,7 +6,7 @@
 #include <inttypes.h>
 
 bool
-pool_init(struct pool *p, struct pool_options o)
+pool_Init(struct Pool *p, struct PoolOptions o)
 {
 #if defined(DEBUG)
 
@@ -38,7 +38,7 @@ pool_init(struct pool *p, struct pool_options o)
 }
 
 void *
-pool_allocate(struct pool *p, u64 sz)
+pool_Allocate(struct Pool *p, u64 sz)
 {
 	u64 committed = (u64)(p->end - p->beg);
 	u64 used = (u64)(p->cur - p->beg);
@@ -61,17 +61,17 @@ pool_allocate(struct pool *p, u64 sz)
 		LOG_FATAL("failed to commit memory\n");
 
 	p->end += needed;
-	return pool_allocate(p, sz);
+	return pool_Allocate(p, sz);
 }
 
 void
-pool_reset(struct pool *p)
+pool_Reset(struct Pool *p)
 {
 	p->cur = p->beg;
 }
 
 void
-pool_deinit(struct pool *p)
+pool_DeInit(struct Pool *p)
 {
 	os_munmap(p->beg, p->opts.reserve);
 }

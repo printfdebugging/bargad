@@ -98,7 +98,7 @@ test_unicode_utf8_roundtrip([[maybe_unused]] int argc, [[maybe_unused]] char *ar
 		runes = NULL;
 		bytes = NULL;
 		/* utf8 to rune */
-		u32 runelen = uc_rune_count(data[dataidx].utf8, data[dataidx].bytelen);
+		u32 runelen = unicode_RuneCount(data[dataidx].utf8, data[dataidx].bytelen);
 		if(runelen != data[dataidx].runelen)
 		{
 			fprintf(stderr, "ERROR: rune_count returned the wrong count. expected %i, got %i\n", data[dataidx].runelen, runelen);
@@ -111,7 +111,7 @@ test_unicode_utf8_roundtrip([[maybe_unused]] int argc, [[maybe_unused]] char *ar
 			goto failure;
 		}
 
-		if(!(uc_utf8_decode_stream(data[dataidx].utf8, data[dataidx].bytelen, runes, runelen)))
+		if(!(unicode_UTF8DecodeStream(data[dataidx].utf8, data[dataidx].bytelen, runes, runelen)))
 		{
 			fprintf(stderr, "ERROR: uc_utf8_decode_stream returned 0\n");
 			goto failure;
@@ -127,7 +127,7 @@ test_unicode_utf8_roundtrip([[maybe_unused]] int argc, [[maybe_unused]] char *ar
 		}
 
 		/* rune to utf8 */
-		u32 bytelen = uc_byte_count(data[dataidx].runes, data[dataidx].runelen);
+		u32 bytelen = unicode_ByteCount(data[dataidx].runes, data[dataidx].runelen);
 		if(bytelen != data[dataidx].bytelen)
 		{
 			fprintf(stderr, "ERROR: uc_byte_count returned the wrong count. expected %i, got %i\n", data[dataidx].bytelen, bytelen);
@@ -140,7 +140,7 @@ test_unicode_utf8_roundtrip([[maybe_unused]] int argc, [[maybe_unused]] char *ar
 			goto failure;
 		}
 
-		if(!(uc_utf8_encode_stream(data[dataidx].runes, data[dataidx].runelen, bytes)))
+		if(!(unicode_UTF8EncodeStream(data[dataidx].runes, data[dataidx].runelen, bytes)))
 		{
 			fprintf(stderr, "ERROR: uc_utf8_encode_stream returned 0\n");
 			goto failure;

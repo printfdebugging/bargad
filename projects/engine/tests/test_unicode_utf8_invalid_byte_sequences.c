@@ -123,7 +123,7 @@ test_unicode_utf8_invalid_byte_sequences([[maybe_unused]] int argc, [[maybe_unus
 	for(u32 dataidx = 0; dataidx < data_length; ++dataidx)
 	{
 		u8 *bytes = utf8_invalid_byte_sequences[dataidx];
-		if(uc_valid_utf8_stream(bytes, (u32)strlen((char *)bytes)))
+		if(unicode_IsValidUTF8Stream(bytes, (u32)strlen((char *)bytes)))
 		{
 			fprintf(stderr, "valid_utf8 falsely reported '%s' as valid utf8\n", bytes);
 			return EXIT_FAILURE;

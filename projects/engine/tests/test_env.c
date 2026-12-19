@@ -42,19 +42,19 @@ dummy_text_env_strdup(__env)
 int
 test_env(int argc, char *argv[])
 {
-	struct env_options options = {
-		.pool_options = (struct pool_options) {
+	struct EnvOptions options = {
+		.pool_options = (struct PoolOptions) {
 			.alignment = 8,
 			.chunksz = 64 * KB,
 			.reserve = 04 * GB,
 		},
 	};
 
-	struct env env;
-	env_init(&env, options);
+	struct Env env;
+	env_Init(&env, options);
 
 	bool failed = !dummy_text_env_strdup(&env);
-	env_deinit(&env);
+	env_DeInit(&env);
 
 	if(failed)
 	{

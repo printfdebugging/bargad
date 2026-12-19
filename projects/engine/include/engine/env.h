@@ -7,9 +7,9 @@
 
 #include <string.h>
 
-struct env_options
+struct EnvOptions
 {
-	struct pool_options pool_options;
+	struct PoolOptions pool_options;
 };
 
 /*!
@@ -17,9 +17,9 @@ struct env_options
  * - Keeps the state associated with one entity/subsystem
  * - eg: allocators, libuv state/callbacks etc..
  */
-struct env
+struct Env
 {
-	struct pool pool;
+	struct Pool pool;
 };
 
 /*!
@@ -27,17 +27,17 @@ struct env
  * - Defines the first parameter of functions as env
  * - Keeps the code concise
  */
-#define __env struct env *env
+#define __env struct Env *env
 
 /*!
  * @brief `env_init`
  * - Initializes the env pool with `options.pool_options`
  */
 static inline void
-env_init(__env, struct env_options options)
+env_Init(__env, struct EnvOptions options)
 {
 	bool initialization_failed =
-		!pool_init(&env->pool, options.pool_options);
+		!pool_Init(&env->pool, options.pool_options);
 
 	if(initialization_failed)
 	{
@@ -51,9 +51,9 @@ env_init(__env, struct env_options options)
  * - Does *not* free the `env` itself
  */
 static inline void
-env_deinit(__env)
+env_DeInit(__env)
 {
-	pool_deinit(&env->pool);
+	pool_DeInit(&env->pool);
 }
 
 #define env_strdup(string) env_strdup__impl(env, string)
@@ -75,7 +75,7 @@ env_strdup__impl(__env, const char *string)
 		return NULL;
 	}
 
-	char *copy = pool_allocate(&env->pool, length + 1);
+	char *copy = pool_Allocate(&env->pool, length + 1);
 	strcpy(copy, string);
 	return copy;
 }
@@ -89,7 +89,7 @@ attribute_nonnull(1)
 static inline void *
 env_allocate__impl(__env, uint64_t size)
 {
-	return pool_allocate(&env->pool, size);
+	return pool_Allocate(&env->pool, size);
 }
 
 #endif

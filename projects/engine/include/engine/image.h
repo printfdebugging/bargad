@@ -9,16 +9,14 @@
 
 #include <inttypes.h>
 
-struct image
+struct Image
 {
 	i32 w, h, ch, sz;
 	void *data;
 };
 
-typedef struct image image;
-
 static inline u64
-image_format_from_channels(i32 ch)
+image_GetChannelsFromFormat(i32 ch)
 {
 	switch(ch)
 	{
@@ -33,7 +31,7 @@ image_format_from_channels(i32 ch)
  * - Loads an image, flipped vertically
  */
 static inline void
-image_init_from_file(struct image *img, const char *path)
+image_InitFromFile(struct Image *img, const char *path)
 {
 	stbi_set_flip_vertically_on_load(true);
 	img->data = stbi_load(path, &img->w, &img->h, &img->ch, 0);
@@ -48,7 +46,7 @@ image_init_from_file(struct image *img, const char *path)
  * - Does not free the `struct image` itself
  */
 static inline void
-image_deinit(struct image *image)
+image_DeInit(struct Image *image)
 {
 	stbi_image_free(image->data);
 }

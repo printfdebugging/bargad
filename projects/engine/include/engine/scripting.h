@@ -9,7 +9,7 @@
 #include "lualib.h"
 
 inline static lua_State *
-LuaInit(bool openlibs)
+lua_Init(bool openlibs)
 {
 	lua_State *L = NULL;
 	if(!(L = luaL_newstate()))
@@ -24,7 +24,7 @@ LuaInit(bool openlibs)
  * would be initialized before the append.
  */
 inline static void
-LuaAppendRuntimePath(lua_State *L, const char *path)
+lua_AppendRuntimePath(lua_State *L, const char *path)
 {
 	lua_getglobal(L, "package");
 	lua_getfield(L, -1, "path");
@@ -36,7 +36,7 @@ LuaAppendRuntimePath(lua_State *L, const char *path)
 }
 
 inline static void
-LuaClearPackageCache(lua_State *L)
+lua_ClearPackageCache(lua_State *L)
 {
 	lua_getglobal(L, "package");
 	lua_getfield(L, -1, "loaded");
@@ -53,13 +53,13 @@ LuaClearPackageCache(lua_State *L)
 }
 
 inline static void
-LuaDeInit(lua_State *L)
+lua_DeInit(lua_State *L)
 {
 	lua_close(L);
 }
 
 inline static bool
-LuaLoadFile(lua_State *L, const char *path)
+lua_LoadFile(lua_State *L, const char *path)
 {
 	if(luaL_dofile(L, path) == LUA_OK)
 		return true;
@@ -70,7 +70,7 @@ LuaLoadFile(lua_State *L, const char *path)
 }
 
 inline static f64
-LuaGetNumber(lua_State *L, const char *name)
+lua_GetNumber(lua_State *L, const char *name)
 {
 	lua_getglobal(L, name);
 	f64 n = lua_tonumber(L, -1);
@@ -79,14 +79,14 @@ LuaGetNumber(lua_State *L, const char *name)
 }
 
 inline static void
-LuaSetNumber(lua_State *L, const char *name, f64 value)
+lua_SetNumber(lua_State *L, const char *name, f64 value)
 {
 	lua_pushnumber(L, value);
 	lua_setglobal(L, name);
 }
 
 inline static const char *
-LuaGetString(lua_State *L, const char *name)
+lua_GetString(lua_State *L, const char *name)
 {
 	lua_getglobal(L, name);
 	const char *s = lua_tostring(L, -1);
@@ -95,14 +95,14 @@ LuaGetString(lua_State *L, const char *name)
 }
 
 inline static void
-LuaSetString(lua_State *L, const char *name, const char *value)
+lua_SetString(lua_State *L, const char *name, const char *value)
 {
 	lua_pushstring(L, value);
 	lua_setglobal(L, name);
 }
 
 inline static bool
-LuaGetBoolean(lua_State *L, const char *name)
+lua_GetBoolean(lua_State *L, const char *name)
 {
 	lua_getglobal(L, name);
 	bool b = lua_toboolean(L, -1);
@@ -110,7 +110,7 @@ LuaGetBoolean(lua_State *L, const char *name)
 	return b;
 }
 
-#define LuaGetVecN(n) \
+#define lua_GetVecN(n) \
 	inline static vec##n##s \
 	LuaGetVec##n(lua_State *L, const char *name) \
 	{ \
@@ -125,8 +125,8 @@ LuaGetBoolean(lua_State *L, const char *name)
 		return v; \
 	}
 
-LuaGetVecN(2)
-LuaGetVecN(3)
-LuaGetVecN(4)
+lua_GetVecN(2)
+lua_GetVecN(3)
+lua_GetVecN(4)
 
 #endif

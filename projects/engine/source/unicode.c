@@ -32,7 +32,7 @@
 #define byte_in_range(byte, low, high) ((low <= byte && byte <= high))
 
 u8
-uc_utf8_bytelen(u8 b)
+unicode_UTF8Bytelen(u8 b)
 {
 	if((b & 0b11111000) == b4)
 		return 4;
@@ -46,7 +46,7 @@ uc_utf8_bytelen(u8 b)
 }
 
 u8
-uc_rune_bytelen(u32 rune)
+unicode_RuneBytelen(u32 rune)
 {
 	if(rune < 0x0000007F)
 		return 1;
@@ -60,7 +60,7 @@ uc_rune_bytelen(u32 rune)
 }
 
 void
-uc_utf8_encode(u32 rune, u8 bytelen, u8 *utf8)
+unicode_UTF8Encode(u32 rune, u8 bytelen, u8 *utf8)
 {
 	if(bytelen == 1)
 	{
@@ -87,7 +87,7 @@ uc_utf8_encode(u32 rune, u8 bytelen, u8 *utf8)
 }
 
 u32
-uc_utf8_decode(const u8 *utf8, u8 bytelen)
+unicode_UTF8Decode(const u8 *utf8, u8 bytelen)
 {
 	u32 rune = 0;
 	switch(bytelen)
@@ -124,58 +124,58 @@ uc_utf8_decode(const u8 *utf8, u8 bytelen)
 }
 
 u32
-uc_rune_count(u8 *utf8, u32 bytelen)
+unicode_RuneCount(u8 *utf8, u32 bytelen)
 {
 	u32 runelen = 0;
 	u8 byteseqlen = 0;
 	for(u32 index = 0; index < bytelen; index += byteseqlen, ++runelen)
 	{
-		if((byteseqlen = uc_utf8_bytelen(utf8[index])) == 0)
+		if((byteseqlen = unicode_UTF8Bytelen(utf8[index])) == 0)
 			return 0;
 		if(bytelen - index < byteseqlen)
 			return 0;
-		if(!uc_valid_utf8(utf8 + index, byteseqlen))
+		if(!unicode_IsValidUTF8(utf8 + index, byteseqlen))
 			return 0;
 	}
 	return runelen;
 }
 
 u32
-uc_byte_count(u32 *rune, u32 runelen)
+unicode_ByteCount(u32 *rune, u32 runelen)
 {
 	u32 bytecount = 0;
 	for(u32 runeidx = 0, bytelen = 0; runeidx < runelen; bytecount += bytelen, ++runeidx)
-		if((bytelen = uc_rune_bytelen(rune[runeidx])) == 0)
+		if((bytelen = unicode_RuneBytelen(rune[runeidx])) == 0)
 			return 0;
 	return bytecount;
 }
 
 bool
-uc_utf8_decode_stream(u8 *utf8, u32 bytelen, u32 *runes, u32 runelen)
+unicode_UTF8DecodeStream(u8 *utf8, u32 bytelen, u32 *runes, u32 runelen)
 {
 	u8 byteseqlen = 0;
 	for(u32 runeidx = 0, byteidx = 0; runeidx < runelen; ++runeidx, byteidx += byteseqlen)
 	{
-		if((byteseqlen = uc_utf8_bytelen(utf8[byteidx])) == 0)
+		if((byteseqlen = unicode_UTF8Bytelen(utf8[byteidx])) == 0)
 			return false;
 		if(bytelen - byteidx < byteseqlen)
 			return false;
-		if(!uc_valid_utf8(utf8 + byteidx, byteseqlen))
+		if(!unicode_IsValidUTF8(utf8 + byteidx, byteseqlen))
 			return false;
-		runes[runeidx] = uc_utf8_decode(utf8 + byteidx, byteseqlen);
+		runes[runeidx] = unicode_UTF8Decode(utf8 + byteidx, byteseqlen);
 	}
 	return true;
 }
 
 bool
-uc_utf8_encode_stream(u32 *runes, u32 runelen, u8 *utf8)
+unicode_UTF8EncodeStream(u32 *runes, u32 runelen, u8 *utf8)
 {
 	u8 byteseqlen = 0;
 	for(u32 runeidx = 0, byteidx = 0; runeidx < runelen; ++runeidx, byteidx += byteseqlen)
 	{
-		if((byteseqlen = uc_rune_bytelen(runes[runeidx])) == 0)
+		if((byteseqlen = unicode_RuneBytelen(runes[runeidx])) == 0)
 			return false;
-		uc_utf8_encode(runes[runeidx], byteseqlen, utf8 + byteidx);
+		unicode_UTF8Encode(runes[runeidx], byteseqlen, utf8 + byteidx);
 	}
 	return true;
 }
@@ -198,7 +198,7 @@ uc_utf8_encode_stream(u32 *runes, u32 runelen, u8 *utf8)
  * +---------------------+-------------+-------------+------------+------------+
  */
 bool
-uc_valid_utf8(u8 *utf8, u8 bytelen)
+unicode_IsValidUTF8(u8 *utf8, u8 bytelen)
 {
 	switch(bytelen)
 	{
@@ -222,16 +222,16 @@ uc_valid_utf8(u8 *utf8, u8 bytelen)
 }
 
 bool
-uc_valid_utf8_stream(u8 *utf8, u32 bytelen)
+unicode_IsValidUTF8Stream(u8 *utf8, u32 bytelen)
 {
 	u8 byteseqlen = 0;
 	for(u32 byteidx = 0; byteidx < bytelen; byteidx += byteseqlen)
 	{
-		if((byteseqlen = uc_utf8_bytelen(utf8[byteidx])) == 0)
+		if((byteseqlen = unicode_UTF8Bytelen(utf8[byteidx])) == 0)
 			return false;
 		if(bytelen - byteidx < byteseqlen)
 			return 0;
-		if(!uc_valid_utf8(utf8 + byteidx, byteseqlen))
+		if(!unicode_IsValidUTF8(utf8 + byteidx, byteseqlen))
 			return false;
 	}
 	return true;
