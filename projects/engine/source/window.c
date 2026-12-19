@@ -75,6 +75,12 @@ window_Destroy(GLFWwindow *w)
 	glfwDestroyWindow(w);
 }
 
+bool
+window_ShouldClose(GLFWwindow *w)
+{
+	return glfwWindowShouldClose(w);
+}
+
 void
 window_PollEvents()
 {
