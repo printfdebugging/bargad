@@ -17,7 +17,6 @@ static void window_framebuffer_resize_callback(GLFWwindow *w, i32 width, i32 hei
 static void window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y);
 static void window_error_callback(int code, const char *description);
 static void window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
-static void window_key_callback_shared(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods);
 static void window_close_callback_shared(GLFWwindow *w);
 
 enum VertexAttributeType
@@ -119,27 +118,6 @@ static struct window_options wo = {
 };
 
 void
-window_key_callback_shared(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
-{
-	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
-	{
-		glfwSetWindowShouldClose(w, GLFW_TRUE);
-		quit = true;
-		return;
-	}
-
-	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
-	{
-		LuaClearPackageCache(L);
-		LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
-		loadluaconfigs();
-	}
-
-	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
-		fullreload = true;
-}
-
-void
 window_close_callback_shared(GLFWwindow *w)
 {
 	quit = true;
@@ -165,7 +143,22 @@ window_cursor_position_callback(GLFWwindow *w, f64 x, f64 y)
 void
 window_key_callback(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 {
-	window_key_callback_shared(w, key, scancode, action, mods);
+	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_Q) && (action == GLFW_PRESS))
+	{
+		glfwSetWindowShouldClose(w, GLFW_TRUE);
+		quit = true;
+		return;
+	}
+
+	if((mods & GLFW_MOD_CONTROL) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
+	{
+		LuaClearPackageCache(L);
+		LuaLoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
+		loadluaconfigs();
+	}
+
+	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
+		fullreload = true;
 }
 
 void
