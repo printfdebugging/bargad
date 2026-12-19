@@ -49,6 +49,9 @@ struct Camera
 	vec3s face_direction; /* a unit direction vector */
 	vec3s up;             /* the y axis */
 	f32 speed;            /* movement speed */
+	f32 pitch;
+	f32 yaw;
+	f32 sensitivity;
 };
 
 struct FrameTime
@@ -292,6 +295,9 @@ loadluaconfigs()
 		.face_direction = LuaGetVec3(L, "camera_face_direction"),
 		.up = LuaGetVec3(L, "camera_up"),
 		.speed = (f32)LuaGetNumber(L, "camera_speed"),
+		.pitch = (f32)LuaGetNumber(L, "camera_pitch"),
+		.yaw = (f32)LuaGetNumber(L, "camera_yaw"),
+		.sensitivity = (f32)LuaGetNumber(L, "camera_sensitivity"),
 	};
 
 	T0_PATH = LuaGetString(L, "T0_PATH");
