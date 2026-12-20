@@ -104,7 +104,7 @@ shader_GetLocation(u32 sp, const char *u)
 {
 	i32 loc = glGetUniformLocation(sp, u);
 	if(loc == -1)
-		LOG_FATAL("Got invalid shader location for %s\n", u);
+		LOG_WARNING("Got invalid shader location for %s\n", u);
 	return loc;
 }
 
