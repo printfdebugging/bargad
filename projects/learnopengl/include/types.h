@@ -40,6 +40,13 @@ struct Camera
 	f32 sensitivity;
 };
 
+struct OpenGLState
+{
+	u32 options;
+	u32 depth_function;
+	u32 clear_parameters;
+};
+
 struct FrameTime
 {
 	f32 now;
@@ -51,6 +58,7 @@ struct UniformLocations
 {
 	i32 T0;
 	i32 M, V, P;
+	i32 NEAR, FAR;
 };
 
 void Init();

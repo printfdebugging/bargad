@@ -22,6 +22,7 @@ struct UniformLocations locations = {};
 struct Camera C = {};
 struct FrameTime T = {};
 struct Image img = {};
+struct OpenGLState opengl = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -284,6 +285,10 @@ lua_LoadConfigs()
 		.sensitivity = (f32)lua_GetNumber(L, "camera_sensitivity"),
 	};
 
+	opengl.options = (u32)lua_GetNumber(L, "opengl_options");
+	opengl.depth_function = (u32)lua_GetNumber(L, "opengl_depth_function");
+	opengl.clear_parameters = (u32)lua_GetNumber(L, "opengl_clear_parameters");
+
 	T0_PATH = lua_GetString(L, "T0_PATH");
 }
 
@@ -312,6 +317,8 @@ Run()
 		.M = shader_GetLocation(shader_program, "M"),
 		.V = shader_GetLocation(shader_program, "V"),
 		.P = shader_GetLocation(shader_program, "P"),
+		.NEAR = shader_GetLocation(shader_program, "NEAR"),
+		.FAR = shader_GetLocation(shader_program, "FAR"),
 	};
 
 	image_InitFromFile(&img, T0_PATH);
@@ -328,7 +335,8 @@ Run()
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glProgramUniform1i(shader_program, locations.T0, (i32)texture_unit);
 
-	glEnable(GL_DEPTH_TEST);
+	glEnable(opengl.options);
+	glDepthFunc(opengl.depth_function);
 	glClearColor(HexRGBA(0X00212bFF));
 	shader_UseProgram(shader_program);
 
@@ -362,6 +370,11 @@ Run()
 		}
 
 		{
+			glProgramUniform1f(shader_program, locations.NEAR, perspective.near);
+			glProgramUniform1f(shader_program, locations.FAR, perspective.far);
+		}
+
+		{
 			const f32 aspect = (f32)width / (f32)height;
 			P = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			P = ortho_enable ? glms_ortho(orthographic.left, orthographic.right, orthographic.top, orthographic.bottom, orthographic.near, orthographic.far)
@@ -369,12 +382,12 @@ Run()
 			glProgramUniformMatrix4fv(shader_program, locations.P, 1, GL_FALSE, P.col[0].raw);
 		}
 
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glClear(opengl.clear_parameters);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 		window_SwapBuffers(W);
 	}
 
-	glDisable(GL_DEPTH_TEST);
+	glDisable(opengl.options);
 	glBindVertexArray(0);
 	glDeleteBuffers(1, &vertex_buffer);
 	glDeleteVertexArrays(1, &vertex_array);
