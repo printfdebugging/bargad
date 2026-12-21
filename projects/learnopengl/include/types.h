@@ -54,11 +54,25 @@ struct FrameTime
 	f32 delta;
 };
 
-struct UniformLocations
+struct ModelShaderLocations
 {
 	i32 T0;
 	i32 M, V, P;
 	i32 NEAR, FAR;
+};
+
+struct ModelShaderState
+{
+	u32 T0;
+	mat4s M, V, P;
+	f32 NEAR, FAR;
+};
+
+struct ModelShader
+{
+	u32 program;
+	struct ModelShaderLocations locations;
+	struct ModelShaderState state;
 };
 
 void Init();

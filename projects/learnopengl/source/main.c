@@ -18,11 +18,11 @@ static const char *attributes[] = {
 
 struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
-struct UniformLocations locations = {};
 struct Camera C = {};
 struct FrameTime T = {};
 struct Image img = {};
 struct OpenGLState opengl = {};
+struct ModelShader shader = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -41,7 +41,6 @@ u32 vertex_array = 0;
 u32 vertex_buffer = 0;
 u32 texture;
 u32 texture_unit = 0;
-u32 shader_program = 0;
 u32 shader_program_outline = 0;
 
 vec3s translate;
@@ -296,6 +295,11 @@ lua_LoadConfigs()
 }
 
 void
+LoadModel()
+{
+}
+
+void
 Run()
 {
 	glGenVertexArrays(1, &vertex_array);
@@ -314,25 +318,25 @@ Run()
 	const char *OUTLINE_FRAG_SHADER_SOURCE = lua_GetString(L, "OUTLINE_FRAG_SHADER_SOURCE");
 	u32 sp = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
 	if(sp != 0)
-		shader_program = sp;
+		shader.program = sp;
 
 	u32 sp_outline = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &OUTLINE_FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
 	if(sp_outline != 0)
 		shader_program_outline = sp_outline;
 
-	locations = (struct UniformLocations) {
-		.T0 = shader_GetLocation(shader_program, "T0"),
-		.M = shader_GetLocation(shader_program, "M"),
-		.V = shader_GetLocation(shader_program, "V"),
-		.P = shader_GetLocation(shader_program, "P"),
-		.NEAR = shader_GetLocation(shader_program, "NEAR"),
-		.FAR = shader_GetLocation(shader_program, "FAR"),
-	};
+	/* clang-format off */
+	shader.locations.T0      = shader_GetLocation(shader.program, "T0");
+	shader.locations.M       = shader_GetLocation(shader.program, "M");
+	shader.locations.V       = shader_GetLocation(shader.program, "V");
+	shader.locations.P       = shader_GetLocation(shader.program, "P");
+	shader.locations.NEAR    = shader_GetLocation(shader.program, "NEAR");
+	shader.locations.FAR     = shader_GetLocation(shader.program, "FAR");
+	/* clang-format on */
 
 	image_InitFromFile(&img, T0_PATH);
 	u64 imgfmt = image_GetChannelsFromFormat(img.ch);
 
-	glActiveTexture(GL_TEXTURE0 + texture_unit);
+	glActiveTexture(GL_TEXTURE0);
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
 	glTexImage2D(GL_TEXTURE_2D, 0, (i32)imgfmt, img.w, img.h, 0, (u32)imgfmt, GL_UNSIGNED_BYTE, img.data);
@@ -341,12 +345,12 @@ Run()
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glProgramUniform1i(shader_program, locations.T0, (i32)texture_unit);
+	glProgramUniform1i(shader.program, shader.locations.T0, (i32)0);
 
 	glEnable(opengl.options);
 	glDepthFunc(opengl.depth_function);
 	glClearColor(HexRGBA(0X00212bFF));
-	shader_UseProgram(shader_program);
+	shader_UseProgram(shader.program);
 
 	while(!window_ShouldClose(W))
 	{
@@ -363,7 +367,7 @@ Run()
 			M = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			M = glms_rotate(M, rotation, rotation_axis);
 			M = glms_scale(M, scale);
-			glProgramUniformMatrix4fv(shader_program, locations.M, 1, GL_FALSE, M.col[0].raw);
+			glProgramUniformMatrix4fv(shader.program, shader.locations.M, 1, GL_FALSE, M.col[0].raw);
 		}
 
 		{
@@ -373,12 +377,12 @@ Run()
 
 			vec3s target = glms_vec3_add(C.position, C.front);
 			V = glms_lookat(C.position, target, C.up);
-			glProgramUniformMatrix4fv(shader_program, locations.V, 1, GL_FALSE, V.col[0].raw);
+			glProgramUniformMatrix4fv(shader.program, shader.locations.V, 1, GL_FALSE, V.col[0].raw);
 		}
 
 		{
-			glProgramUniform1f(shader_program, locations.NEAR, perspective.near);
-			glProgramUniform1f(shader_program, locations.FAR, perspective.far);
+			glProgramUniform1f(shader.program, shader.locations.NEAR, perspective.near);
+			glProgramUniform1f(shader.program, shader.locations.FAR, perspective.far);
 		}
 
 		{
@@ -386,7 +390,7 @@ Run()
 			P = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			P = ortho_enable ? glms_ortho(orthographic.left, orthographic.right, orthographic.top, orthographic.bottom, orthographic.near, orthographic.far)
 											 : glms_perspective(glm_rad(perspective.angle), aspect, perspective.near, perspective.far);
-			glProgramUniformMatrix4fv(shader_program, locations.P, 1, GL_FALSE, P.col[0].raw);
+			glProgramUniformMatrix4fv(shader.program, shader.locations.P, 1, GL_FALSE, P.col[0].raw);
 		}
 
 		glClear(opengl.clear_parameters);
@@ -402,7 +406,7 @@ Run()
 
 	shader_UseProgram(0);
 	shader_DestroyProgram(shader_program_outline);
-	shader_DestroyProgram(shader_program);
+	shader_DestroyProgram(shader.program);
 
 	image_DeInit(&img);
 }
