@@ -112,7 +112,7 @@ lua_GetBoolean(lua_State *L, const char *name)
 
 #define lua_GetVecN(n) \
 	inline static vec##n##s \
-	LuaGetVec##n(lua_State *L, const char *name) \
+	lua_GetVec##n(lua_State *L, const char *name) \
 	{ \
 		vec##n##s v; \
 		lua_getglobal(L, name); \
