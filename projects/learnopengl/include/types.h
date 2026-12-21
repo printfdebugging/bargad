@@ -80,6 +80,9 @@ void lua_LoadConfigs();
 void Run();
 void DeInit();
 
+void model_CreateGLObjects();
+void shader_CreateModelShader();
+
 void camera_UpdatePositionCB();
 void camera_UpdateDirectionCB(f32 x, f32 y);
 void camera_UpdateZoomCB(f32 x, f32 y);

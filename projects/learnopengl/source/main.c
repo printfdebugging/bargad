@@ -295,12 +295,7 @@ lua_LoadConfigs()
 }
 
 void
-LoadModel()
-{
-}
-
-void
-Run()
+model_CreateGLObjects()
 {
 	glGenVertexArrays(1, &vertex_array);
 	glBindVertexArray(vertex_array);
@@ -312,17 +307,21 @@ Run()
 	glVertexAttribPointer(VERTEX_ATTRIBUTE_TYPE_UV, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)(3 * sizeof(f32)));
 	glEnableVertexAttribArray(VERTEX_ATTRIBUTE_TYPE_POSITION);
 	glEnableVertexAttribArray(VERTEX_ATTRIBUTE_TYPE_UV);
+}
 
+void
+shader_CreateModelShader()
+{
 	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
 	const char *FRAG_SHADER_SOURCE = lua_GetString(L, "FRAG_SHADER_SOURCE");
-	const char *OUTLINE_FRAG_SHADER_SOURCE = lua_GetString(L, "OUTLINE_FRAG_SHADER_SOURCE");
 	u32 sp = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
-	if(sp != 0)
-		shader.program = sp;
+	if(sp == 0)
+	{
+		LOG_WARNING("shader_CreateProgram returned 0\n");
+		return;
+	}
 
-	u32 sp_outline = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &OUTLINE_FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
-	if(sp_outline != 0)
-		shader_program_outline = sp_outline;
+	shader.program = sp;
 
 	/* clang-format off */
 	shader.locations.T0      = shader_GetLocation(shader.program, "T0");
@@ -332,6 +331,20 @@ Run()
 	shader.locations.NEAR    = shader_GetLocation(shader.program, "NEAR");
 	shader.locations.FAR     = shader_GetLocation(shader.program, "FAR");
 	/* clang-format on */
+}
+
+void
+Run()
+{
+	shader_CreateModelShader();
+
+	model_CreateGLObjects();
+
+	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
+	const char *OUTLINE_FRAG_SHADER_SOURCE = lua_GetString(L, "OUTLINE_FRAG_SHADER_SOURCE");
+	u32 sp_outline = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &OUTLINE_FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
+	if(sp_outline != 0)
+		shader_program_outline = sp_outline;
 
 	image_InitFromFile(&img, T0_PATH);
 	u64 imgfmt = image_GetChannelsFromFormat(img.ch);
