@@ -256,10 +256,10 @@ main(int argc, char *argv[])
 void
 lua_LoadConfigs()
 {
-	translate = LuaGetVec3(L, "translate");
-	rotation_axis = LuaGetVec3(L, "rotation_axis");
+	translate = lua_GetVec3(L, "translate");
+	rotation_axis = lua_GetVec3(L, "rotation_axis");
 	rotatin_speed = (f32)lua_GetNumber(L, "rotation_speed");
-	scale = LuaGetVec3(L, "scale");
+	scale = lua_GetVec3(L, "scale");
 	ortho_enable = lua_GetBoolean(L, "ortho_enable");
 
 	orthographic = (struct OrthographicProjection) {
@@ -278,9 +278,9 @@ lua_LoadConfigs()
 	};
 
 	C = (struct Camera) {
-		.position = LuaGetVec3(L, "camera_position"),
-		.front = LuaGetVec3(L, "camera_front"),
-		.up = LuaGetVec3(L, "camera_up"),
+		.position = lua_GetVec3(L, "camera_position"),
+		.front = lua_GetVec3(L, "camera_front"),
+		.up = lua_GetVec3(L, "camera_up"),
 		.speed = (f32)lua_GetNumber(L, "camera_speed"),
 		.pitch = (f32)lua_GetNumber(L, "camera_pitch"),
 		.yaw = (f32)lua_GetNumber(L, "camera_yaw"),
