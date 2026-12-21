@@ -42,6 +42,7 @@ u32 vertex_buffer = 0;
 u32 texture;
 u32 texture_unit = 0;
 u32 shader_program = 0;
+u32 shader_program_outline = 0;
 
 vec3s translate;
 vec3s rotation_axis;
@@ -53,6 +54,7 @@ const char *T0_PATH;
 
 static const char *VERT_SHADER_PATH = __FILE__ ".vert";
 static const char *FRAG_SHADER_PATH = __FILE__ ".frag";
+static const char *OUTLINE_FRAG_SHADER_PATH = __FILE__ ".outline.frag";
 
 static struct WindowOptions wo = {
 	.userdata = NULL,
@@ -221,6 +223,7 @@ Init()
 	lua_SetString(L, "APPLICATION_ASSETS", APPLICATION_ASSETS);
 	lua_SetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
 	lua_SetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
+	lua_SetString(L, "OUTLINE_FRAG_SHADER_PATH", OUTLINE_FRAG_SHADER_PATH);
 }
 
 void
@@ -308,9 +311,14 @@ Run()
 
 	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
 	const char *FRAG_SHADER_SOURCE = lua_GetString(L, "FRAG_SHADER_SOURCE");
+	const char *OUTLINE_FRAG_SHADER_SOURCE = lua_GetString(L, "OUTLINE_FRAG_SHADER_SOURCE");
 	u32 sp = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
 	if(sp != 0)
 		shader_program = sp;
+
+	u32 sp_outline = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &OUTLINE_FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
+	if(sp_outline != 0)
+		shader_program_outline = sp_outline;
 
 	locations = (struct UniformLocations) {
 		.T0 = shader_GetLocation(shader_program, "T0"),
@@ -348,7 +356,6 @@ Run()
 			break;
 
 		window_PollEvents();
-
 		camera_UpdatePositionCB();
 
 		{
@@ -394,6 +401,7 @@ Run()
 	glDeleteTextures(1, &texture);
 
 	shader_UseProgram(0);
+	shader_DestroyProgram(shader_program_outline);
 	shader_DestroyProgram(shader_program);
 
 	image_DeInit(&img);
