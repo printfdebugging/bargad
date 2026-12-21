@@ -1,6 +1,8 @@
 #include "engine/profiler.h"
 #include "engine/logger.h"
 
+#include <inttypes.h>
+
 static struct ProfilerSlot *profiler_slots = NULL;
 
 static f64 profiler_start_ms = 0;
@@ -12,13 +14,13 @@ static const char profiler_report_header[] = NL
 	"┌─ PROFILER ───────────────────────────────┬────────────────────────────────────────────────┐" NL
 	"│ avg frame time (ms)                      │ %-46.3f │" NL
 	"│ avg frame rate (fps)                     │ %-46.1f │" NL
-	"│ frames                                   │ %-46ld │" NL
+	"│ frames                                   │ %-46" PRIi64 " │" NL
 	"├──────────────────────────────────────────┼────────────┬─────────┬────────────┬────────────┤" NL
 	"│ name                                     │   ms/frame │       %% │     max ms │      calls │" NL
 	"├──────────────────────────────────────────┼────────────┼─────────┼────────────┼────────────┤" NL;
 
 static const char profiler_report_row[] =
-	"│ %-40.40s │ %10.3f │ %6.1f%% │ %10.3f │ %10ld │" NL;
+	"│ %-40.40s │ %10.3f │ %6.1f%% │ %10.3f │ %10" PRIi64 " │" NL;
 
 static const char profiler_report_footer[] =
 	"└──────────────────────────────────────────┴────────────┴─────────┴────────────┴────────────┘" NL NL;
