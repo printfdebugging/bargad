@@ -53,7 +53,6 @@ const char *T0_PATH;
 
 static const char *VERT_SHADER_PATH = __FILE__ ".vert";
 static const char *FRAG_SHADER_PATH = __FILE__ ".frag";
-static const char *OUTLINE_FRAG_SHADER_PATH = __FILE__ ".outline.frag";
 
 static struct WindowOptions wo = {
 	.userdata = NULL,
@@ -222,7 +221,6 @@ Init()
 	lua_SetString(L, "APPLICATION_ASSETS", APPLICATION_ASSETS);
 	lua_SetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
 	lua_SetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
-	lua_SetString(L, "OUTLINE_FRAG_SHADER_PATH", OUTLINE_FRAG_SHADER_PATH);
 }
 
 void
@@ -340,12 +338,6 @@ Run()
 
 	model_CreateGLObjects();
 
-	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
-	const char *OUTLINE_FRAG_SHADER_SOURCE = lua_GetString(L, "OUTLINE_FRAG_SHADER_SOURCE");
-	u32 sp_outline = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &OUTLINE_FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
-	if(sp_outline != 0)
-		shader_program_outline = sp_outline;
-
 	image_InitFromFile(&img, T0_PATH);
 	u64 imgfmt = image_GetChannelsFromFormat(img.ch);
 
@@ -418,7 +410,6 @@ Run()
 	glDeleteTextures(1, &texture);
 
 	shader_UseProgram(0);
-	shader_DestroyProgram(shader_program_outline);
 	shader_DestroyProgram(shader.program);
 
 	image_DeInit(&img);

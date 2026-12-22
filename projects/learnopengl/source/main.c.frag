@@ -9,6 +9,12 @@ in vec2 fs_uv;
 
 out vec4 color;
 
+void
+fs_OutlineColor()
+{
+	color = vec4(0.04, 0.28, 0.26, 1.0);
+}
+
 float
 fs_LinearizeDepth(float near, float far, float depth)
 {
