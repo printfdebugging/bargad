@@ -1,5 +1,7 @@
 local M = {}
 
+---@param path string
+---@return string
 M.readfile = function(path)
 	if not path then
 		print("[LUA] readfile got nil for path")
