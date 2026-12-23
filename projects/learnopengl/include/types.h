@@ -42,7 +42,8 @@ struct Camera
 
 struct OpenGLState
 {
-	u32 options;
+	bool enable_depth;
+	bool enable_stencil;
 	u32 depth_function;
 	u32 clear_parameters;
 };

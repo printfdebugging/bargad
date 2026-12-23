@@ -285,7 +285,8 @@ lua_LoadConfigs()
 		.sensitivity = (f32)lua_GetNumber(L, "camera_sensitivity"),
 	};
 
-	opengl.options = (u32)lua_GetNumber(L, "opengl_options");
+	opengl.enable_depth = (u32)lua_GetBoolean(L, "opengl_enable_depth");
+	opengl.enable_stencil = (u32)lua_GetBoolean(L, "opengl_enable_stencil");
 	opengl.depth_function = (u32)lua_GetNumber(L, "opengl_depth_function");
 	opengl.clear_parameters = (u32)lua_GetNumber(L, "opengl_clear_parameters");
 
@@ -352,7 +353,11 @@ Run()
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	glProgramUniform1i(shader.program, shader.locations.T0, (i32)0);
 
-	glEnable(opengl.options);
+	if(opengl.enable_depth)
+		glEnable(GL_DEPTH_TEST);
+	if(opengl.enable_stencil)
+		glEnable(GL_STENCIL_TEST);
+
 	glDepthFunc(opengl.depth_function);
 	glClearColor(HexRGBA(0X00212bFF));
 	shader_UseProgram(shader.program);
@@ -403,7 +408,11 @@ Run()
 		window_SwapBuffers(W);
 	}
 
-	glDisable(opengl.options);
+	if(opengl.enable_depth)
+		glDisable(GL_DEPTH_TEST);
+	if(opengl.enable_stencil)
+		glDisable(GL_STENCIL_TEST);
+
 	glBindVertexArray(0);
 	glDeleteBuffers(1, &vertex_buffer);
 	glDeleteVertexArrays(1, &vertex_array);
