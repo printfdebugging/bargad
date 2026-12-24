@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: PREPARE ARCH CONTAINER
         if: matrix.name == 'linux'
-        run: pacman -Syu --noconfirm --needed git sudo pkgconf wayland libxkbcommon libx11 libxcursor libxrandr libxinerama libxi
+        run: pacman -Syu --noconfirm --needed git sudo
       - name: KEEP LF LINE ENDINGS
         if: matrix.name == 'windows'
         shell: bash

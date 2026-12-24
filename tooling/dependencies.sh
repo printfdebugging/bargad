@@ -4,23 +4,14 @@ MSYS2="clang64/mingw-w64-clang-x86_64"
 MSYS2_BASH="/c/msys64/usr/bin/bash"
 CLANG64_BIN='C:\msys64\clang64\bin'
 
-WINGET_PACKAGES=(
-	MSYS2.MSYS2
-	Git.Git
-	Microsoft.VisualStudioCode
-)
+WINGET_PACKAGES=(MSYS2.MSYS2)
 
 MSYS2_PACKAGES=(
 	make
-	"${MSYS2}-gdb"
 	"${MSYS2}-cmake"
 	"${MSYS2}-ninja"
 	"${MSYS2}-clang"
-	"${MSYS2}-nasm"
-	"${MSYS2}-clang-tools-extra"
-	"${MSYS2}-ccache"
 	"${MSYS2}-git"
-	"${MSYS2}-ttf-lilex-nerd"
 )
 
 ARCH_PACKAGES=(
@@ -28,25 +19,14 @@ ARCH_PACKAGES=(
 	make
 	ninja
 	clang
-	nasm
-	gdb
-	ccache
-	libasan
-	git
-	fzf
-	ttf-lilex-nerd
-)
-
-BREW_PACKAGES=(
-	cmake
-	ninja
-	llvm
-	nasm
-	ccache
-	git
-	fzf
-	molten-vk
-	font-lilex-nerd-font
+	pkgconf
+	wayland
+	libxkbcommon
+	libx11
+	libxcursor
+	libxrandr
+	libxinerama
+	libxi
 )
 
 function windows_dependencies() {
@@ -56,14 +36,6 @@ function windows_dependencies() {
 }
 
 function archlinux_dependencies() { sudo pacman -S --needed --noconfirm "${ARCH_PACKAGES[@]}"; }
-
-function brew_dependencies() {
-	if ! command -v brew >/dev/null; then
-		/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-		eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv)"
-	fi
-	brew install "${BREW_PACKAGES[@]}"
-}
 
 function linux_dependencies() {
 	local distribution
@@ -79,7 +51,6 @@ function linux_dependencies() {
 
 case "$(uname -s)" in
 	Linux) linux_dependencies ;;
-	Darwin) brew_dependencies ;;
 	MINGW* | MSYS* | CYGWIN*) windows_dependencies ;;
 	*) {
 		echo "unsupported platform: $(uname -s)" >&2

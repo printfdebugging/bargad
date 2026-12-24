@@ -1,21 +1,23 @@
 ## Build Instructions
 
 ### Environment Setup
-- Run [dependencies.sh](./tooling/dependencies.sh)
-- On Windows
-  - Installs MSYS2, Git, VSCode
-  - Installs the compilers and build tools under the `clang64/mingw-w64-clang-x86_64` MSYS2 toolchain
-  - Adds `C:\msys64\clang64\bin` to the path
-- On MacOS
-  - Installs Homebrew
-  - Installs the compilers and build tools with `brew`
-- On Linux, 
-  - Installs the packages
+#### Windows
+1. Install Git with `winget install Git.Git`, then clone the repo
+2. Run [dependencies.sh](./tooling/dependencies.sh) from **Git Bash**. It
+   - installs MSYS2
+   - installs the compiler and build tools from the MSYS2 `clang64` toolchain
+   - adds `C:\msys64\clang64\bin` to your `PATH`
+3. Open the **MSYS2 CLANG64** shell from the start menu, and use it for the build steps below
+
+#### Linux
+- Run [dependencies.sh](./tooling/dependencies.sh) to install the compiler and build tools
 
 > [!NOTE]
-> `dependencies.sh` only installs packages for Archlinux. If you use some
-> other distribution, feel free to find the equivalent package names and add
-> them to the script, thanks!
+> `dependencies.sh` only supports Arch Linux. On other distributions, install the
+> equivalent packages yourself, and feel free to add them to the script, thanks!
+
+#### macOS
+Not supported, as the engine needs OpenGL 4.6 and macOS stops at 4.1.
 
 ### Build Steps
 ```bash
