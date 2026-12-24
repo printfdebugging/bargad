@@ -1,0 +1,67 @@
+name: BUILD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            runner: ubuntu-latest
+            container: archlinux:latest
+            shell: bash
+          - name: windows
+            runner: windows-latest
+            shell: C:\msys64\usr\bin\env.exe MSYSTEM=CLANG64 CHERE_INVOKING=1 /usr/bin/bash -leo pipefail {0}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
+    steps:
+      - name: PREPARE ARCH CONTAINER
+        if: matrix.name == 'linux'
+        run: pacman -Syu --noconfirm --needed git sudo pkgconf wayland libxkbcommon libx11 libxcursor libxrandr libxinerama libxi
+      - name: KEEP LF LINE ENDINGS
+        if: matrix.name == 'windows'
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v6
+
+      - name: DEPENDENCIES
+        if: matrix.name != 'windows'
+        run: ./tooling/dependencies.sh
+
+      - name: DEPENDENCIES (WINDOWS)
+        if: matrix.name == 'windows'
+        shell: bash
+        run: winget() { :; }; export -f winget; ./tooling/dependencies.sh
+
+      - name: SUBMODULES
+        run: git config --global --add safe.directory '*'; make init
+      - name: BUILD
+        run: make
+      - name: TEST
+        run: make test
+      - name: PACKAGE
+        run: make package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bargad-${{ matrix.name }}
+          path: |
+            build/Release/bargad-*.tar.gz
+            build/Release/bargad-*.zip
+          if-no-files-found: error
