@@ -9,10 +9,7 @@
 
 ### Linux
 - Run [dependencies.sh](./tooling/dependencies.sh) to install the compiler and build tools
-
-> [!NOTE]
-> `dependencies.sh` only supports Arch Linux. On other distributions, install the
-> equivalent packages yourself, and feel free to add them to the script, thanks!
+- It only supports Arch Linux for now, contributions for other distributions are welcome!
 
 ### macOS
 - Not supported, as the engine needs OpenGL 4.6 and macOS stops at 4.1.
