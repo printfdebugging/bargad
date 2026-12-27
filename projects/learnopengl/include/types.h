@@ -76,10 +76,10 @@ struct ModelShader
 	struct ModelShaderState state;
 };
 
-void Init();
-void lua_LoadConfigs();
-void Run();
-void DeInit();
+void game_Init();
+void game_LoadConfig();
+void game_Run();
+void game_DeInit();
 
 void model_CreateGLObjects();
 void shader_CreateModelShader();

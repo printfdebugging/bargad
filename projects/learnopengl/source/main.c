@@ -113,7 +113,7 @@ window_KeyEventCB(GLFWwindow *w, i32 key, i32 scancode, i32 action, i32 mods)
 	{
 		lua_ClearPackageCache(L);
 		lua_LoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
-		lua_LoadConfigs();
+		game_LoadConfig();
 	}
 
 	if((mods & GLFW_MOD_SHIFT) && (key == GLFW_KEY_R) && (action == GLFW_PRESS))
@@ -206,7 +206,7 @@ window_ErrorCB(i32 code, const char *description)
 }
 
 void
-Init()
+game_Init()
 {
 	W = window_Create(wo);
 	L = lua_Init(true);
@@ -219,7 +219,7 @@ Init()
 }
 
 void
-DeInit()
+game_DeInit()
 {
 	lua_DeInit(L);
 	window_Destroy(W);
@@ -229,25 +229,25 @@ DeInit()
 int
 main(int argc, char *argv[])
 {
-	Init();
+	game_Init();
 	while(!quit)
 	{
 		if(fullreload)
 		{
 			lua_ClearPackageCache(L);
 			lua_LoadFile(L, APPLICATION_LUA_RUNTIME_PATH "init.lua");
-			lua_LoadConfigs();
+			game_LoadConfig();
 			fullreload = false;
 		}
 
-		Run();
+		game_Run();
 	}
 
-	DeInit();
+	game_DeInit();
 }
 
 void
-lua_LoadConfigs()
+game_LoadConfig()
 {
 	translate = lua_GetVec3(L, "translate");
 	rotation_axis = lua_GetVec3(L, "rotation_axis");
@@ -328,7 +328,7 @@ shader_CreateModelShader()
 }
 
 void
-Run()
+game_Run()
 {
 	shader_CreateModelShader();
 
