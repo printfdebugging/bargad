@@ -43,7 +43,7 @@ int
 test_env(int argc, char *argv[])
 {
 	struct EnvOptions options = {
-		.pool_options = (struct PoolOptions) {
+		.arena_options = (struct ArenaOptions) {
 			.alignment = 8,
 			.chunksz = 64 * KB,
 			.reserve = 04 * GB,

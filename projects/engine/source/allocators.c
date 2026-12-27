@@ -6,13 +6,13 @@
 #include <inttypes.h>
 
 bool
-pool_Init(struct Pool *p, struct PoolOptions o)
+arena_Init(struct Arena *a, struct ArenaOptions o)
 {
 #if defined(DEBUG)
 
 	if(!o.alignment || !o.chunksz || !o.reserve)
 	{
-		LOG_ERROR("invalid pool_options\n");
+		LOG_ERROR("invalid arena_options\n");
 		return false;
 	}
 
@@ -30,48 +30,48 @@ pool_Init(struct Pool *p, struct PoolOptions o)
 		return false;
 	}
 
-	p->beg = chunk;
-	p->cur = chunk;
-	p->end = p->cur + o.chunksz;
-	p->opts = o;
+	a->beg = chunk;
+	a->cur = chunk;
+	a->end = a->cur + o.chunksz;
+	a->opts = o;
 	return true;
 }
 
 void *
-pool_Allocate(struct Pool *p, u64 sz)
+arena_Allocate(struct Arena *a, u64 sz)
 {
-	u64 committed = (u64)(p->end - p->beg);
-	u64 used = (u64)(p->cur - p->beg);
+	u64 committed = (u64)(a->end - a->beg);
+	u64 used = (u64)(a->cur - a->beg);
 	u64 available = committed - used;
 
 	if(sz < available)
 	{
-		void *chunk = p->cur;
-		p->cur += sz;
+		void *chunk = a->cur;
+		a->cur += sz;
 		return chunk;
 	}
 
-	u64 needed = sz - available + p->opts.chunksz;
-	u64 remaining = p->opts.reserve - committed;
+	u64 needed = sz - available + a->opts.chunksz;
+	u64 remaining = a->opts.reserve - committed;
 
 	if(remaining < needed)
 		LOG_FATAL("the reserves can't fulfill this request\n");
 
-	if(!os_mprotect(p->end, needed))
+	if(!os_mprotect(a->end, needed))
 		LOG_FATAL("failed to commit memory\n");
 
-	p->end += needed;
-	return pool_Allocate(p, sz);
+	a->end += needed;
+	return arena_Allocate(a, sz);
 }
 
 void
-pool_Reset(struct Pool *p)
+arena_Reset(struct Arena *a)
 {
-	p->cur = p->beg;
+	a->cur = a->beg;
 }
 
 void
-pool_DeInit(struct Pool *p)
+arena_DeInit(struct Arena *a)
 {
-	os_munmap(p->beg, p->opts.reserve);
+	os_munmap(a->beg, a->opts.reserve);
 }

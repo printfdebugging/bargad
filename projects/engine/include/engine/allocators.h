@@ -6,52 +6,52 @@
 
 #include <stddef.h>
 
-struct PoolOptions
+struct ArenaOptions
 {
 	u64 alignment;
 	u64 chunksz;
 	u64 reserve;
 };
 
-struct Pool
+struct Arena
 {
 	u8 *beg;
 	u8 *cur;
 	u8 *end;
-	struct PoolOptions opts;
+	struct ArenaOptions opts;
 };
 
 /*!
- * @brief `pool_init`
- * - Pool should be allocated/managed by the caller
+ * @brief `arena_init`
+ * - Arena should be allocated/managed by the caller
  * - Reserves `options.reserve` size virtual address space
  * - Commits `options.chunksize` for the initial capacity
  */
-bool pool_Init(struct Pool *p, struct PoolOptions o);
+bool arena_Init(struct Arena *a, struct ArenaOptions o);
 
 /*!
- * @brief `pool_allocate`
+ * @brief `arena_allocate`
  * - Returns a pointer to a chunk of size bytes
  * - todo: Aligns the pointer to `options.alignment` boundary
  * - Commits an extra chunk when it expands to have some spare capacity
  */
 attribute_malloc
 attribute_alloc_size(2)
-void *pool_Allocate(struct Pool *p, u64 sz);
+void *arena_Allocate(struct Arena *a, u64 sz);
 
 /*!
- * @brief `pool_reset`
+ * @brief `arena_reset`
  * - Resets the current pointer to the beginning.
- * - Does not free the memory, for that use pool_deinit(p);
- * - Used with small, temporary pools.
+ * - Does not free the memory, for that use arena_DeInit(p);
+ * - Used with small, temporary arenas.
  */
-void pool_Reset(struct Pool *p);
+void arena_Reset(struct Arena *a);
 
 /*!
- * @brief `pool_deinit`
+ * @brief `arena_DeInit`
  * - Unmaps the address space page mappings
- * - Does not free the pool itself
+ * - Does not free the arena itself
  */
-void pool_DeInit(struct Pool *p);
+void arena_DeInit(struct Arena *a);
 
 #endif

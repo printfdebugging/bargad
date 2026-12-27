@@ -8,35 +8,35 @@
 #include <stdlib.h>
 
 int
-test_allocator_pool(int argc, char *argv[])
+test_allocator_arena(int argc, char *argv[])
 {
-	struct PoolOptions options = {
+	struct ArenaOptions options = {
 		.alignment = sizeof(u64),
 		.chunksz = 64u * KB,
 		.reserve = 1u * GB
 	};
 
-	struct Pool pool;
-	if(!pool_Init(&pool, options))
+	struct Arena arena;
+	if(!arena_Init(&arena, options))
 		return EXIT_FAILURE;
 
 	for(u64 idx = 0; idx < 8'000'000; ++idx)
 	{
-		u64 *integer = pool_Allocate(&pool, sizeof(u64));
+		u64 *integer = arena_Allocate(&arena, sizeof(u64));
 		*integer = idx;
 	}
 
 	for(u64 idx = 0; idx < 8'000'000; ++idx)
 	{
-		u64 integer = valueof(u64, pool.beg, idx);
+		u64 integer = valueof(u64, arena.beg, idx);
 		if(integer != idx)
 		{
 			LOG_ERROR("integer at index %" PRIu64 " is not the same as the index, expected: %" PRIu64 ", got %" PRIu64 "\n", idx, integer, idx);
-			pool_DeInit(&pool);
+			arena_DeInit(&arena);
 			return EXIT_FAILURE;
 		}
 	}
 
-	pool_DeInit(&pool);
+	arena_DeInit(&arena);
 	return EXIT_SUCCESS;
 }

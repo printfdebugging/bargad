@@ -12,7 +12,7 @@
 struct thread_context
 {
 	u64 number;
-	struct Pool pool;
+	struct Arena arena;
 };
 
 void
@@ -21,7 +21,7 @@ thread_writer(void *arg)
 	struct thread_context *ctx = arg;
 	for(u64 idx = 0; idx < 16'000; ++idx)
 	{
-		u64 *integer = pool_Allocate(&ctx->pool, sizeof(u64));
+		u64 *integer = arena_Allocate(&ctx->arena, sizeof(u64));
 		*integer = idx;
 	}
 }
@@ -32,7 +32,7 @@ thread_reader(void *arg)
 	struct thread_context *ctx = arg;
 	for(u64 idx = 0; idx < 16'000; ++idx)
 	{
-		u64 integer = valueof(u64, ctx->pool.beg, idx);
+		u64 integer = valueof(u64, ctx->arena.beg, idx);
 		if(integer != idx)
 		{
 			LOG_ERROR("integer %" PRIu64 " is not the same as idx %" PRIu64 " in thread %" PRIu64 "\n", integer, idx, ctx->number);
@@ -42,13 +42,13 @@ thread_reader(void *arg)
 }
 
 int
-test_allocator_pool_threading(int argc, char *argv[])
+test_allocator_arena_threading(int argc, char *argv[])
 {
 	u64 procs = os_getinfo().procs;
 	uv_thread_t threads[procs];
 	struct thread_context contexts[procs];
 
-	struct PoolOptions options = {
+	struct ArenaOptions options = {
 		.alignment = sizeof(u64),
 		.chunksz = 64u * KB,
 		.reserve = 1u * MB,
@@ -57,7 +57,7 @@ test_allocator_pool_threading(int argc, char *argv[])
 	for(u64 proc = 0; proc < procs; ++proc)
 	{
 		contexts[proc].number = proc;
-		if(!pool_Init(&contexts[proc].pool, options))
+		if(!arena_Init(&contexts[proc].arena, options))
 			return EXIT_FAILURE;
 	}
 
@@ -71,7 +71,7 @@ test_allocator_pool_threading(int argc, char *argv[])
 		uv_thread_join(&threads[proc]);
 
 	for(u64 proc = 0; proc < procs; ++proc)
-		pool_DeInit(&contexts[proc].pool);
+		arena_DeInit(&contexts[proc].arena);
 
 	return EXIT_SUCCESS;
 }

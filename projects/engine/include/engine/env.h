@@ -9,7 +9,7 @@
 
 struct EnvOptions
 {
-	struct PoolOptions pool_options;
+	struct ArenaOptions arena_options;
 };
 
 /*!
@@ -19,7 +19,7 @@ struct EnvOptions
  */
 struct Env
 {
-	struct Pool pool;
+	struct Arena arena;
 };
 
 /*!
@@ -31,13 +31,13 @@ struct Env
 
 /*!
  * @brief `env_init`
- * - Initializes the env pool with `options.pool_options`
+ * - Initializes the env pool with `options.arena_options`
  */
 static inline void
 env_Init(__env, struct EnvOptions options)
 {
 	bool initialization_failed =
-		!pool_Init(&env->pool, options.pool_options);
+		!arena_Init(&env->arena, options.arena_options);
 
 	if(initialization_failed)
 	{
@@ -53,7 +53,7 @@ env_Init(__env, struct EnvOptions options)
 static inline void
 env_DeInit(__env)
 {
-	pool_DeInit(&env->pool);
+	arena_DeInit(&env->arena);
 }
 
 #define env_strdup(string) env_strdup__impl(env, string)
@@ -61,7 +61,7 @@ env_DeInit(__env)
 
 /*!
  * @brief `env_strdup`
- * - Duplicates the string and returns a pointer to memory in `env.pool`
+ * - Duplicates the string and returns a pointer to memory in `env.arena`
  * - A convenience helper
  */
 attribute_nonnull(1, 2)
@@ -75,21 +75,21 @@ env_strdup__impl(__env, const char *string)
 		return NULL;
 	}
 
-	char *copy = pool_Allocate(&env->pool, length + 1);
+	char *copy = arena_Allocate(&env->arena, length + 1);
 	strcpy(copy, string);
 	return copy;
 }
 
 /*!
  * @brief `env_allocate`
- * - Allocates using the pool allocator of the `env`
+ * - Allocates using the arena allocator of the `env`
  * - Makes allocation more natural, acting as a kind-of syntactic sugar
  */
 attribute_nonnull(1)
 static inline void *
 env_allocate__impl(__env, uint64_t size)
 {
-	return pool_Allocate(&env->pool, size);
+	return arena_Allocate(&env->arena, size);
 }
 
 #endif
