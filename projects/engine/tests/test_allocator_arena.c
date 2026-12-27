@@ -31,7 +31,7 @@ test_allocator_arena(int argc, char *argv[])
 		u64 integer = valueof(u64, arena.beginning, idx);
 		if(integer != idx)
 		{
-			LOG_ERROR("integer at index %" PRIu64 " is not the same as the index, expected: %" PRIu64 ", got %" PRIu64 "\n", idx, integer, idx);
+			LOG_WARNING("integer at index %" PRIu64 " is not the same as the index, expected: %" PRIu64 ", got %" PRIu64 "\n", idx, integer, idx);
 			arena_DeInit(&arena);
 			return EXIT_FAILURE;
 		}

@@ -15,7 +15,13 @@
 #if defined(DEBUG)
 #	define LOG_INFO(...)    LOG("[INFO]   ", "34", __VA_ARGS__)
 #	define LOG_WARNING(...) LOG("[WARNING]", "33", __VA_ARGS__)
-#	define LOG_ERROR(...)   LOG("[ERROR]  ", "31", __VA_ARGS__)
+
+#	define LOG_ERROR(...) \
+		{ \
+			LOG("[ERROR]  ", "31", __VA_ARGS__); \
+			abort(); \
+		}
+
 #else
 #	define LOG_INFO(...)
 #	define LOG_WARNING(...)
