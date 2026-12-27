@@ -29,7 +29,7 @@ arena_Init(struct Arena *arena, struct ArenaOptions opts)
 	void *chunk = os_mmap(opts.reserve);
 	if(!chunk || !os_mprotect(chunk, opts.chunksz))
 	{
-		LOG_ERROR("failed to allocate, reserve, or commit memory\n");
+		LOG_FATAL("failed to allocate, reserve, or commit memory\n");
 		return false;
 	}
 
