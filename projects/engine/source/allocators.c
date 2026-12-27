@@ -9,7 +9,6 @@ bool
 arena_Init(struct Arena *a, struct ArenaOptions o)
 {
 #if defined(DEBUG)
-
 	if(!o.alignment || !o.chunksz || !o.reserve)
 	{
 		LOG_ERROR("invalid arena_options\n");
@@ -22,6 +21,10 @@ arena_Init(struct Arena *a, struct ArenaOptions o)
 		return false;
 	}
 #endif
+
+	u64 pagesz = os_getinfo().memory.pagesz;
+	o.reserve = roundup(o.reserve, pagesz);
+	o.chunksz = roundup(o.chunksz, pagesz);
 
 	void *chunk = os_mmap(o.reserve);
 	if(!chunk || !os_mprotect(chunk, o.chunksz))
