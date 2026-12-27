@@ -18,7 +18,7 @@ struct Arena
 	u8 *beginning;
 	u8 *current;
 	u8 *end;
-	struct ArenaOptions opts;
+	struct ArenaOptions options;
 };
 
 /*!

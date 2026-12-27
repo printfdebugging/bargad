@@ -36,7 +36,7 @@ arena_Init(struct Arena *arena, struct ArenaOptions opts)
 	arena->beginning = chunk;
 	arena->current = chunk;
 	arena->end = arena->current + opts.chunksz;
-	arena->opts = opts;
+	arena->options = opts;
 	return true;
 }
 
@@ -54,8 +54,8 @@ arena_Allocate(struct Arena *arena, u64 size)
 		return chunk;
 	}
 
-	u64 needed = size - available + arena->opts.chunksz;
-	u64 remaining = arena->opts.reserve - committed;
+	u64 needed = size - available + arena->options.chunksz;
+	u64 remaining = arena->options.reserve - committed;
 
 	if(remaining < needed)
 		LOG_FATAL("the reserves can't fulfill this request\n");
@@ -76,5 +76,5 @@ arena_Reset(struct Arena *arena)
 void
 arena_DeInit(struct Arena *arena)
 {
-	os_munmap(arena->beginning, arena->opts.reserve);
+	os_munmap(arena->beginning, arena->options.reserve);
 }
