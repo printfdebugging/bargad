@@ -1,12 +1,7 @@
 #include "data.h"
 #include "types.h"
 
-#include "engine/features.h"
-#include "engine/image.h"
-#include "engine/logger.h"
-#include "engine/macros.h"
-#include "engine/scripting.h"
-#include "engine/shader.h"
+#include "engine/engine.h"
 
 #include <stdlib.h>
 
