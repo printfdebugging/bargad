@@ -34,6 +34,14 @@ rounddown(u64 x, u64 to)
 	return x & ~(to - 1);
 }
 
+static inline u64
+paddingfor(u64 x, u64 to)
+{
+	if(!ispowerof2(to))
+		LOG_FATAL("%" PRIu64 " is not a power of 2\n", to);
+	return -x & (to - 1);
+}
+
 #define valueof(type, ptr, off) *(((type *)(void *)ptr) + off)
 
 #endif
