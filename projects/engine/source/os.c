@@ -5,11 +5,13 @@
 
 #include <inttypes.h>
 #include <stdlib.h>
+#include <string.h>
 
 #if defined(__USE_POSIX)
 #	include <sys/mman.h>
 #	include <sys/sysinfo.h>
 #	include <unistd.h>
+#	include <errno.h>
 #elif defined(_WIN32)
 #	include <memoryapi.h>
 #	include <sysinfoapi.h>
@@ -85,7 +87,13 @@ os_mmap(u64 size)
 bool
 os_mprotect(void *chunk, u64 size)
 {
-	return mprotect(chunk, size, PROT_READ | PROT_WRITE) == 0;
+	i32 status = mprotect(chunk, size, PROT_READ | PROT_WRITE);
+	if(status == 0)
+		return true;
+
+	LOG_ERROR("mprotect failed with status: %i\n", status);
+	LOG_ERROR("errno: %s\n", strerror(errno));
+	return false;
 }
 
 void
