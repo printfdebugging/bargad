@@ -43,26 +43,29 @@ arena_Init(struct Arena *arena, struct ArenaOptions opts)
 void *
 arena_Allocate(struct Arena *arena, u64 size)
 {
-	u64 committed = (u64)(arena->end - arena->beginning);
-	u64 used = (u64)(arena->current - arena->beginning);
-	u64 available = committed - used;
+	/* clang-format off */
+	i64 committed = arena->end - arena->beginning;
+	u64 remaining = arena->options.reserve - (u64)committed;
+	u64 padding   = paddingfor((u64)arena->current, arena->options.alignment);
+	u64 required  = padding + size;
+	u64 available = (u64)(committed - (arena->current - arena->beginning));
+	/* clang-format on */
 
-	if(size < available)
+	if(required <= available)
 	{
-		void *chunk = arena->current;
-		arena->current += size;
+		void *chunk = arena->current + padding;
+		arena->current += required;
 		return chunk;
 	}
 
-	u64 needed = size - available + arena->options.chunksz;
-	u64 remaining = arena->options.reserve - committed;
+	required = roundup(required - available, arena->options.chunksz);
 
-	if(remaining < needed)
-		LOG_ERROR("the reserves can't fulfill this request\n");
-	if(!os_mprotect(arena->end, needed))
-		LOG_ERROR("failed to commit memory\n");
+	if(remaining < required)
+		LOG_FATAL("the reserves can't fulfill this request\n");
+	if(!os_mprotect(arena->end, required))
+		LOG_FATAL("failed to commit memory\n");
 
-	arena->end += needed;
+	arena->end += required;
 	return arena_Allocate(arena, size);
 }
 
