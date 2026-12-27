@@ -353,6 +353,10 @@ game_Run()
 	if(opengl.enable_stencil)
 		glEnable(GL_STENCIL_TEST);
 
+	glEnable(GL_CULL_FACE);
+	glCullFace(GL_FRONT);
+	glFrontFace(GL_CCW);
+
 	glDepthFunc(opengl.depth_function);
 	glClearColor(HexRGBA(0X00212bFF));
 	shader_UseProgram(shader.program);
