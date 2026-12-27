@@ -58,10 +58,9 @@ arena_Allocate(struct Arena *arena, u64 size)
 	u64 remaining = arena->options.reserve - committed;
 
 	if(remaining < needed)
-		LOG_FATAL("the reserves can't fulfill this request\n");
-
+		LOG_ERROR("the reserves can't fulfill this request\n");
 	if(!os_mprotect(arena->end, needed))
-		LOG_FATAL("failed to commit memory\n");
+		LOG_ERROR("failed to commit memory\n");
 
 	arena->end += needed;
 	return arena_Allocate(arena, size);

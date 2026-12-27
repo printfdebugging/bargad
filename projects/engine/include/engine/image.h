@@ -22,7 +22,7 @@ image_GetChannelsFromFormat(i32 ch)
 	{
 		case 3:  return GL_RGB;
 		case 4:  return GL_RGBA;
-		default: LOG_FATAL("Unknown channel count %i\n", ch);
+		default: LOG_ERROR("Unknown channel count %i\n", ch);
 	}
 }
 
