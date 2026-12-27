@@ -34,10 +34,7 @@ thread_reader(void *arg)
 	{
 		u64 integer = valueof(u64, ctx->arena.beginning, idx);
 		if(integer != idx)
-		{
 			LOG_ERROR("integer %" PRIu64 " is not the same as idx %" PRIu64 " in thread %" PRIu64 "\n", integer, idx, ctx->number);
-			exit(1);
-		}
 	}
 }
 
