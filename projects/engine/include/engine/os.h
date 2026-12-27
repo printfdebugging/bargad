@@ -11,7 +11,7 @@ struct osinfo
 	{
 		u64 total;
 		u64 free;
-		u64 page_size;
+		u64 pagesz;
 	} memory;
 };
 

@@ -26,14 +26,14 @@ os_info_log()
 		"struct system_info {\n"
 		"▏	u32 procs =  %" PRIu32 "\n"
 		"▏	struct {\n"
-		"▏	▏	u64 total;     = %" PRIu64 " GB\n"
-		"▏	▏	u64 free;      = %" PRIu64 " GB\n"
-		"▏	▏	u64 page_size; = %" PRIu64 " B\n"
+		"▏	▏	u64 total;  = %" PRIu64 " GB\n"
+		"▏	▏	u64 free;   = %" PRIu64 " GB\n"
+		"▏	▏	u64 pagesz; = %" PRIu64 " B\n"
 		"▏	};\n"
 		"};\n";
 
 	const struct osinfo info = os_getinfo();
-	LOG_WARNING(fmt, info.procs, info.memory.total / GB, info.memory.free / GB, info.memory.page_size);
+	LOG_WARNING(fmt, info.procs, info.memory.total / GB, info.memory.free / GB, info.memory.pagesz);
 }
 
 void *
@@ -54,7 +54,7 @@ struct osinfo
 os_getinfo(void)
 {
 	u64 pages = (u64)sysconf(_SC_PHYS_PAGES);
-	u64 page_size = (u64)sysconf(_SC_PAGESIZE);
+	u64 pagesz = (u64)sysconf(_SC_PAGESIZE);
 
 	struct sysinfo usysinfo = {};
 	sysinfo(&usysinfo);
@@ -62,9 +62,9 @@ os_getinfo(void)
 	struct osinfo info = {
 		.procs = (u32)get_nprocs(),
 		.memory = {
-			.total = pages * page_size,
+			.total = pages * pagesz,
 			.free = usysinfo.freeram,
-			.page_size = (u64)getpagesize(),
+			.pagesz = (u64)getpagesize(),
 		},
 	};
 
@@ -117,7 +117,7 @@ os_getinfo(void)
 		.memory = {
 			.total = memory.ullTotalPhys,
 			.free = memory.ullAvailPhys,
-			.page_size = system.dwPageSize,
+			.pagesz = system.dwPageSize,
 		},
 	};
 
