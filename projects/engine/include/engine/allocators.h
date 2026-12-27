@@ -6,17 +6,19 @@
 
 #include <stddef.h>
 
+struct PoolOptions
+{
+	u64 alignment;
+	u64 chunksz;
+	u64 reserve;
+};
+
 struct Pool
 {
 	u8 *beg;
 	u8 *cur;
 	u8 *end;
-	struct PoolOptions
-	{
-		u64 alignment;
-		u64 chunksz;
-		u64 reserve;
-	} opts;
+	struct PoolOptions opts;
 };
 
 /*!
