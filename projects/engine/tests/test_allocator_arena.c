@@ -28,7 +28,7 @@ test_allocator_arena(int argc, char *argv[])
 
 	for(u64 idx = 0; idx < 8'000'000; ++idx)
 	{
-		u64 integer = valueof(u64, arena.beg, idx);
+		u64 integer = valueof(u64, arena.beginning, idx);
 		if(integer != idx)
 		{
 			LOG_ERROR("integer at index %" PRIu64 " is not the same as the index, expected: %" PRIu64 ", got %" PRIu64 "\n", idx, integer, idx);

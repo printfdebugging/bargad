@@ -15,8 +15,8 @@ struct ArenaOptions
 
 struct Arena
 {
-	u8 *beg;
-	u8 *cur;
+	u8 *beginning;
+	u8 *current;
 	u8 *end;
 	struct ArenaOptions opts;
 };
@@ -27,7 +27,7 @@ struct Arena
  * - Reserves `options.reserve` size virtual address space
  * - Commits `options.chunksize` for the initial capacity
  */
-bool arena_Init(struct Arena *a, struct ArenaOptions o);
+bool arena_Init(struct Arena *arena, struct ArenaOptions opts);
 
 /*!
  * @brief `arena_allocate`
@@ -37,7 +37,7 @@ bool arena_Init(struct Arena *a, struct ArenaOptions o);
  */
 attribute_malloc
 attribute_alloc_size(2)
-void *arena_Allocate(struct Arena *a, u64 sz);
+void *arena_Allocate(struct Arena *arena, u64 sz);
 
 /*!
  * @brief `arena_reset`
@@ -45,13 +45,13 @@ void *arena_Allocate(struct Arena *a, u64 sz);
  * - Does not free the memory, for that use arena_DeInit(p);
  * - Used with small, temporary arenas.
  */
-void arena_Reset(struct Arena *a);
+void arena_Reset(struct Arena *arena);
 
 /*!
  * @brief `arena_DeInit`
  * - Unmaps the address space page mappings
  * - Does not free the arena itself
  */
-void arena_DeInit(struct Arena *a);
+void arena_DeInit(struct Arena *arena);
 
 #endif

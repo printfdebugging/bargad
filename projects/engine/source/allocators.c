@@ -6,75 +6,75 @@
 #include <inttypes.h>
 
 bool
-arena_Init(struct Arena *a, struct ArenaOptions o)
+arena_Init(struct Arena *arena, struct ArenaOptions opts)
 {
 #if defined(DEBUG)
-	if(!o.alignment || !o.chunksz || !o.reserve)
+	if(!opts.alignment || !opts.chunksz || !opts.reserve)
 	{
 		LOG_ERROR("invalid arena_options\n");
 		return false;
 	}
 
-	if(!ispowerof2(o.alignment) || !ispowerof2(o.chunksz))
+	if(!ispowerof2(opts.alignment) || !ispowerof2(opts.chunksz))
 	{
-		LOG_ERROR("options.alignment %" PRIu64 ", or options.chunksize %" PRIu64 " is not a power of 2\n", o.alignment, o.chunksz);
+		LOG_ERROR("options.alignment %" PRIu64 ", or options.chunksize %" PRIu64 " is not a power of 2\n", opts.alignment, opts.chunksz);
 		return false;
 	}
 #endif
 
 	u64 pagesz = os_getinfo().memory.pagesz;
-	o.reserve = roundup(o.reserve, pagesz);
-	o.chunksz = roundup(o.chunksz, pagesz);
+	opts.reserve = roundup(opts.reserve, pagesz);
+	opts.chunksz = roundup(opts.chunksz, pagesz);
 
-	void *chunk = os_mmap(o.reserve);
-	if(!chunk || !os_mprotect(chunk, o.chunksz))
+	void *chunk = os_mmap(opts.reserve);
+	if(!chunk || !os_mprotect(chunk, opts.chunksz))
 	{
 		LOG_ERROR("failed to allocate, reserve, or commit memory\n");
 		return false;
 	}
 
-	a->beg = chunk;
-	a->cur = chunk;
-	a->end = a->cur + o.chunksz;
-	a->opts = o;
+	arena->beginning = chunk;
+	arena->current = chunk;
+	arena->end = arena->current + opts.chunksz;
+	arena->opts = opts;
 	return true;
 }
 
 void *
-arena_Allocate(struct Arena *a, u64 sz)
+arena_Allocate(struct Arena *arena, u64 size)
 {
-	u64 committed = (u64)(a->end - a->beg);
-	u64 used = (u64)(a->cur - a->beg);
+	u64 committed = (u64)(arena->end - arena->beginning);
+	u64 used = (u64)(arena->current - arena->beginning);
 	u64 available = committed - used;
 
-	if(sz < available)
+	if(size < available)
 	{
-		void *chunk = a->cur;
-		a->cur += sz;
+		void *chunk = arena->current;
+		arena->current += size;
 		return chunk;
 	}
 
-	u64 needed = sz - available + a->opts.chunksz;
-	u64 remaining = a->opts.reserve - committed;
+	u64 needed = size - available + arena->opts.chunksz;
+	u64 remaining = arena->opts.reserve - committed;
 
 	if(remaining < needed)
 		LOG_FATAL("the reserves can't fulfill this request\n");
 
-	if(!os_mprotect(a->end, needed))
+	if(!os_mprotect(arena->end, needed))
 		LOG_FATAL("failed to commit memory\n");
 
-	a->end += needed;
-	return arena_Allocate(a, sz);
+	arena->end += needed;
+	return arena_Allocate(arena, size);
 }
 
 void
-arena_Reset(struct Arena *a)
+arena_Reset(struct Arena *arena)
 {
-	a->cur = a->beg;
+	arena->current = arena->beginning;
 }
 
 void
-arena_DeInit(struct Arena *a)
+arena_DeInit(struct Arena *arena)
 {
-	os_munmap(a->beg, a->opts.reserve);
+	os_munmap(arena->beginning, arena->opts.reserve);
 }
