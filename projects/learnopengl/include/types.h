@@ -29,7 +29,7 @@ struct PerspectiveProjection
 	f32 angle;
 };
 
-struct Camera
+struct OpenGLCamera
 {
 	vec3s position; /*! @brief world coordinates of the camera */
 	vec3s front;    /*! @brief a unit direction vector */

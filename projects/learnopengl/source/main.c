@@ -18,7 +18,7 @@ static const char *attributes[] = {
 
 struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
-struct Camera C = {};
+struct OpenGLCamera C = {};
 struct FrameTime T = {};
 struct Image img = {};
 struct OpenGLState opengl = {};
@@ -275,7 +275,7 @@ lua_LoadConfigs()
 		.angle = (f32)lua_GetNumber(L, "persp_angle"),
 	};
 
-	C = (struct Camera) {
+	C = (struct OpenGLCamera) {
 		.position = lua_GetVec3(L, "camera_position"),
 		.front = lua_GetVec3(L, "camera_front"),
 		.up = lua_GetVec3(L, "camera_up"),
