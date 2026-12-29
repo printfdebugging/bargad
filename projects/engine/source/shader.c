@@ -1,115 +1,106 @@
 #include "engine/shader.h"
+#include "engine/constants.h"
 #include "engine/logger.h"
 
 bool
-shader_CompileStatus(u32 object)
+shader_GetCompileStatus(u32 object)
 {
 	i32 status;
 	glGetShaderiv(object, GL_COMPILE_STATUS, &status);
 	if(status)
 		return true;
 
-	i32 len;
-	glGetShaderiv(object, GL_INFO_LOG_LENGTH, &len);
-
-	char log[len];
-	glGetShaderInfoLog(object, len, NULL, log);
+	char log[4 KB];
+	glGetShaderInfoLog(object, 4 KB, NULL, log);
 	LOG_ERROR("failed to compile shader, error message: %s\n", log);
 	return false;
 }
 
 bool
-shader_LinkStatus(u32 sp)
+shader_GetLinkStatus(u32 program)
 {
 	i32 status;
-	glGetProgramiv(sp, GL_LINK_STATUS, &status);
+	glGetProgramiv(program, GL_LINK_STATUS, &status);
 	if(status)
 		return true;
 
-	i32 len;
-	glGetProgramiv(sp, GL_INFO_LOG_LENGTH, &len);
-
-	char log[len];
-	glGetProgramInfoLog(sp, len, NULL, log);
+	char log[4 KB];
+	glGetProgramInfoLog(program, 4 KB, NULL, log);
 	LOG_ERROR("failed to link shader program: %s\n", log);
 	return false;
 }
 
 u32
-shader_Compile(u32 type, const char **src, i32 sz)
+shader_Compile(u32 type, const char **sources, i32 size)
 {
-	u32 sh = glCreateShader(type);
-	glShaderSource(sh, sz, src, NULL);
-	glCompileShader(sh);
+	u32 shader = glCreateShader(type);
+	glShaderSource(shader, size, sources, NULL);
 
-	if(!shader_CompileStatus(sh))
-	{
-		glDeleteShader(sh);
-		return 0;
-	}
+	glCompileShader(shader);
+	if(shader_GetCompileStatus(shader))
+		return shader;
 
-	return sh;
+	glDeleteShader(shader);
+	return 0;
 }
 
 u32
-shader_CreateProgram(const char **vsrc, i32 vsz, const char **fsrc, i32 fsz, const char **attr, u32 attrsz)
+shader_CreateProgram(const char **vertex_sources, i32 vertex_sources_size, const char **fragment_sources, i32 fragment_sources_size, const char **attributes, u32 attributes_size)
 {
-	u32 vs = shader_Compile(GL_VERTEX_SHADER, vsrc, vsz);
-	if(!vs)
+	u32 vertex_shader = shader_Compile(GL_VERTEX_SHADER, vertex_sources, vertex_sources_size);
+	if(!vertex_shader)
 		return 0;
 
-	u32 fs = shader_Compile(GL_FRAGMENT_SHADER, fsrc, fsz);
-	if(!fs)
+	u32 fragment_shader = shader_Compile(GL_FRAGMENT_SHADER, fragment_sources, fragment_sources_size);
+	if(!fragment_shader)
 	{
-		glDeleteShader(vs);
-		return 0;
-	}
-
-	u32 sp = glCreateProgram();
-	glAttachShader(sp, vs);
-	glAttachShader(sp, fs);
-
-	if(attr)
-	{
-		for(u32 i = 0; i < attrsz; ++i)
-			glBindAttribLocation(sp, i, attr[i]);
-	}
-
-	glLinkProgram(sp);
-	glDeleteShader(vs);
-	glDeleteShader(fs);
-
-	if(!shader_LinkStatus(sp))
-	{
-		glDeleteProgram(sp);
+		glDeleteShader(vertex_shader);
 		return 0;
 	}
 
-	return sp;
+	u32 program = glCreateProgram();
+	glAttachShader(program, vertex_shader);
+	glAttachShader(program, fragment_shader);
+
+	if(attributes)
+		for(u32 i = 0; i < attributes_size; ++i)
+			glBindAttribLocation(program, i, attributes[i]);
+
+	glLinkProgram(program);
+	glDeleteShader(vertex_shader);
+	glDeleteShader(fragment_shader);
+
+	if(!shader_GetLinkStatus(program))
+	{
+		glDeleteProgram(program);
+		return 0;
+	}
+
+	return program;
 }
 
 void
-shader_UseProgram(u32 sp)
+shader_DeInit(struct Shader *shader)
+{
+	glDeleteProgram(shader->program);
+}
+
+void
+shader_UseProgram(struct Shader *shader)
 {
 	static u32 csp = 0;
-	if(sp != csp)
+	if(shader->program != csp)
 	{
-		glUseProgram(sp);
-		csp = sp;
+		glUseProgram(shader->program);
+		csp = shader->program;
 	}
 }
 
 i32
-shader_GetLocation(u32 sp, const char *u)
+shader_GetLocation(struct Shader *shader, const char *uniform)
 {
-	i32 loc = glGetUniformLocation(sp, u);
-	if(loc == -1)
-		LOG_WARNING("Got invalid shader location for %s\n", u);
-	return loc;
-}
-
-void
-shader_DestroyProgram(u32 sp)
-{
-	glDeleteProgram(sp);
+	i32 location = glGetUniformLocation(shader->program, uniform);
+	if(location == -1)
+		LOG_WARNING("Got invalid shader location for %s\n", uniform);
+	return location;
 }
