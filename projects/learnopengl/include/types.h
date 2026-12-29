@@ -57,29 +57,13 @@ struct FrameTime
 	f32 delta;
 };
 
-struct ShaderUniforms
-{
-	mat4s M, V, P;
-	float NEAR, FAR;
-};
-
-struct ModelShader
-{
-	u32 program;
-	struct ShaderUniforms state;
-	i32 texture_locations[32];
-	u32 texture_handles[32];
-};
-
-static_assert(sizeof(struct ShaderUniforms) % 16 == 0);
-
 void game_Init();
 void game_LoadConfig();
 void game_Run();
 void game_DeInit();
 
 void model_CreateGLObjects();
-void shader_CreateModelShader();
+void shader_Create();
 
 void camera_UpdatePositionCB();
 void camera_UpdateDirectionCB(f32 x, f32 y);
