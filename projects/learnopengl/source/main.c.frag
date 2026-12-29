@@ -1,8 +1,12 @@
 #version 460 core
 
+layout(std140) uniform ShaderUniforms
+{
+	mat4 M, V, P;
+	float NEAR, FAR;
+};
+
 uniform sampler2D T0;
-uniform float NEAR;
-uniform float FAR;
 
 in vec3 fs_color;
 in vec2 fs_uv;

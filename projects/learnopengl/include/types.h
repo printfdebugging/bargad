@@ -5,6 +5,8 @@
 #include "engine/types.h"
 #include "engine/window.h"
 
+#include <assert.h>
+
 enum VertexAttributeType
 {
 	VERTEX_ATTRIBUTE_TYPE_POSITION,
@@ -55,26 +57,21 @@ struct FrameTime
 	f32 delta;
 };
 
-struct ModelShaderLocations
+struct ShaderUniforms
 {
-	i32 T0;
-	i32 M, V, P;
-	i32 NEAR, FAR;
-};
-
-struct ModelShaderState
-{
-	u32 T0;
 	mat4s M, V, P;
-	f32 NEAR, FAR;
+	float NEAR, FAR;
 };
 
 struct ModelShader
 {
 	u32 program;
-	struct ModelShaderLocations locations;
-	struct ModelShaderState state;
+	struct ShaderUniforms state;
+	i32 texture_locations[32];
+	u32 texture_handles[32];
 };
+
+static_assert(sizeof(struct ShaderUniforms) % 16 == 0);
 
 void game_Init();
 void game_LoadConfig();

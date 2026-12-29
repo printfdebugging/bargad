@@ -18,6 +18,7 @@ struct FrameTime T = {};
 struct Image img = {};
 struct OpenGLState opengl = {};
 struct ModelShader shader = {};
+struct ShaderUniforms uniforms = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -316,23 +317,24 @@ shader_CreateModelShader()
 	}
 
 	shader.program = sp;
-
-	/* clang-format off */
-	shader.locations.T0      = shader_GetLocation(shader.program, "T0");
-	shader.locations.M       = shader_GetLocation(shader.program, "M");
-	shader.locations.V       = shader_GetLocation(shader.program, "V");
-	shader.locations.P       = shader_GetLocation(shader.program, "P");
-	shader.locations.NEAR    = shader_GetLocation(shader.program, "NEAR");
-	shader.locations.FAR     = shader_GetLocation(shader.program, "FAR");
-	/* clang-format on */
+	shader.texture_locations[0] = shader_GetLocation(shader.program, "T0");
 }
 
 void
 game_Run()
 {
 	shader_CreateModelShader();
-
 	model_CreateGLObjects();
+
+	u32 uniform_block_index = glGetUniformBlockIndex(shader.program, "ShaderUniforms");
+	glUniformBlockBinding(shader.program, uniform_block_index, 0);
+
+	u32 shader_uniforms_object;
+	glGenBuffers(1, &shader_uniforms_object);
+	glBindBuffer(GL_UNIFORM_BUFFER, shader_uniforms_object);
+	glBufferData(GL_UNIFORM_BUFFER, sizeof(struct ShaderUniforms), NULL, GL_DYNAMIC_DRAW);
+	glBindBuffer(GL_UNIFORM_BUFFER, 0);
+	glBindBufferRange(GL_UNIFORM_BUFFER, 0, shader_uniforms_object, 0, sizeof(struct ShaderUniforms));
 
 	image_InitFromFile(&img, T0_PATH);
 	u64 imgfmt = image_GetChannelsFromFormat(img.ch);
@@ -346,7 +348,7 @@ game_Run()
 	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
 	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glProgramUniform1i(shader.program, shader.locations.T0, (i32)0);
+	glProgramUniform1i(shader.program, shader.texture_locations[0], (i32)0);
 
 	if(opengl.enable_depth)
 		glEnable(GL_DEPTH_TEST);
@@ -376,7 +378,7 @@ game_Run()
 			M = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			M = glms_rotate(M, rotation, rotation_axis);
 			M = glms_scale(M, scale);
-			glProgramUniformMatrix4fv(shader.program, shader.locations.M, 1, GL_FALSE, M.col[0].raw);
+			// glProgramUniformMatrix4fv(shader.program, shader.locations.M, 1, GL_FALSE, M.col[0].raw);
 		}
 
 		{
@@ -386,21 +388,29 @@ game_Run()
 
 			vec3s target = glms_vec3_add(C.position, C.front);
 			V = glms_lookat(C.position, target, C.up);
-			glProgramUniformMatrix4fv(shader.program, shader.locations.V, 1, GL_FALSE, V.col[0].raw);
+			// glProgramUniformMatrix4fv(shader.program, shader.locations.V, 1, GL_FALSE, V.col[0].raw);
 		}
 
-		{
-			glProgramUniform1f(shader.program, shader.locations.NEAR, perspective.near);
-			glProgramUniform1f(shader.program, shader.locations.FAR, perspective.far);
-		}
+		// {
+		// 	glProgramUniform1f(shader.program, shader.locations.NEAR, perspective.near);
+		// 	glProgramUniform1f(shader.program, shader.locations.FAR, perspective.far);
+		// }
 
 		{
 			const f32 aspect = (f32)width / (f32)height;
 			P = (mat4s) { GLM_MAT4_IDENTITY_INIT };
 			P = ortho_enable ? glms_ortho(orthographic.left, orthographic.right, orthographic.top, orthographic.bottom, orthographic.near, orthographic.far)
 											 : glms_perspective(glm_rad(perspective.angle), aspect, perspective.near, perspective.far);
-			glProgramUniformMatrix4fv(shader.program, shader.locations.P, 1, GL_FALSE, P.col[0].raw);
+			// glProgramUniformMatrix4fv(shader.program, shader.locations.P, 1, GL_FALSE, P.col[0].raw);
 		}
+
+		uniforms.NEAR = perspective.near;
+		uniforms.FAR = perspective.far;
+		uniforms.M = M;
+		uniforms.V = V;
+		uniforms.P = P;
+		glBindBuffer(GL_UNIFORM_BUFFER, shader_uniforms_object);
+		glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(struct ShaderUniforms), &uniforms);
 
 		glClear(opengl.clear_parameters);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
