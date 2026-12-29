@@ -25,10 +25,10 @@
 #define I32_MIN (-I32_MAX - 1)
 #define I64_MIN (-I64_MAX - 1)
 
-#define KB (1ull << 10)
-#define MB (1ull << 20)
-#define GB (1ull << 30)
-#define TB (1ull << 40)
+#define KB *(1ull << 10)
+#define MB *(1ull << 20)
+#define GB *(1ull << 30)
+#define TB *(1ull << 40)
 
 #define MM   (1.0f)
 #define CM   (10.0f * MM)

@@ -12,8 +12,8 @@ test_allocator_arena(int argc, char *argv[])
 {
 	struct ArenaOptions options = {
 		.alignment = sizeof(u64),
-		.chunksz = 64u * KB,
-		.reserve = 1u * GB
+		.chunksz = 64u KB,
+		.reserve = 01u GB
 	};
 
 	struct Arena arena;

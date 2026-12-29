@@ -47,8 +47,8 @@ test_allocator_arena_threading(int argc, char *argv[])
 
 	struct ArenaOptions options = {
 		.alignment = sizeof(u64),
-		.chunksz = 64u * KB,
-		.reserve = 1u * MB,
+		.chunksz = 64u KB,
+		.reserve = 01u MB,
 	};
 
 	for(u64 proc = 0; proc < procs; ++proc)

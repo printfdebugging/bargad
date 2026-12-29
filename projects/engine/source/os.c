@@ -33,7 +33,7 @@ os_info_log()
 		"};\n";
 
 	const struct osinfo info = os_getinfo();
-	LOG_WARNING(fmt, info.procs, info.memory.total / GB, info.memory.free / GB, info.memory.pagesz);
+	LOG_WARNING(fmt, info.procs, info.memory.total / (01 GB), info.memory.free / (01 GB), info.memory.pagesz);
 }
 
 void *
