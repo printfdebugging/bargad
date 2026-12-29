@@ -1,10 +1,3 @@
-#version 460 core
-
-layout(std140) uniform ShaderUniforms
-{
-	mat4 M, V, P;
-	float NEAR, FAR;
-};
 
 in vec3 position;
 in vec3 color;

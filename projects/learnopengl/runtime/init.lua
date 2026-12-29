@@ -9,6 +9,10 @@ if FRAG_SHADER_PATH then
 	FRAG_SHADER_SOURCE = H.readfile(FRAG_SHADER_PATH)
 end
 
+if DECL_SHADER_PATH then
+	DECL_SHADER_SOURCE = H.readfile(DECL_SHADER_PATH)
+end
+
 -- stylua: ignore start
 
 translate = { 0.0, 0.0, -5.0 }

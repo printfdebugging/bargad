@@ -47,8 +47,9 @@ bool ortho_enable;
 
 const char *T0_PATH;
 
-static const char *VERT_SHADER_PATH = __FILE__ ".vert";
-static const char *FRAG_SHADER_PATH = __FILE__ ".frag";
+static const char *VERT_SHADER_PATH = __FILE__ ".vert.glsl";
+static const char *FRAG_SHADER_PATH = __FILE__ ".frag.glsl";
+static const char *DECL_SHADER_PATH = __FILE__ ".decl.glsl";
 
 static struct WindowOptions wo = {
 	.userdata = NULL,
@@ -217,6 +218,7 @@ game_Init()
 	lua_SetString(L, "APPLICATION_ASSETS", APPLICATION_ASSETS);
 	lua_SetString(L, "VERT_SHADER_PATH", VERT_SHADER_PATH);
 	lua_SetString(L, "FRAG_SHADER_PATH", FRAG_SHADER_PATH);
+	lua_SetString(L, "DECL_SHADER_PATH", DECL_SHADER_PATH);
 }
 
 void
@@ -309,7 +311,11 @@ shader_CreateModelShader()
 {
 	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
 	const char *FRAG_SHADER_SOURCE = lua_GetString(L, "FRAG_SHADER_SOURCE");
-	u32 sp = shader_CreateProgram(&VERT_SHADER_SOURCE, 1, &FRAG_SHADER_SOURCE, 1, attributes, countof(attributes));
+	const char *DECL_SHADER_SOURCE = lua_GetString(L, "DECL_SHADER_SOURCE");
+	const char *vert_shader_sources[] = { DECL_SHADER_SOURCE, VERT_SHADER_SOURCE };
+	const char *frag_shader_sources[] = { DECL_SHADER_SOURCE, FRAG_SHADER_SOURCE };
+
+	u32 sp = shader_CreateProgram(vert_shader_sources, countof(vert_shader_sources), frag_shader_sources, countof(frag_shader_sources), attributes, countof(attributes));
 	if(sp == 0)
 	{
 		LOG_WARNING("shader_CreateProgram returned 0\n");
