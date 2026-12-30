@@ -6,7 +6,8 @@
     <sub>A small game engine in C, grown from the roots up.</sub><br>
     <br>
     <p align="center">
-      <a href="UNLICENSE"><img src="https://img.shields.io/github/license/printfdebugging/bargad?style=flat-square" alt="UNLICENSE"></a>
+      <a href="https://github.com/printfdebugging/bargad/blob/main/.github/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/printfdebugging/bargad/build.yml?style=flat-square" alt="build.yml"></a>
+      <a href="GPLv2"><img src="https://img.shields.io/github/license/printfdebugging/bargad?style=flat-square" alt="GPLv2"></a>
       <a href="https://matrix.to/#/#debuffio:matrix.org"><img src="https://img.shields.io/matrix/debuffio%3Amatrix.org?style=flat-square" alt="UNLICENSE"></a>
     </p>
   </div>
