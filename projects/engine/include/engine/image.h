@@ -11,7 +11,8 @@
 
 struct Image
 {
-	i32 w, h, ch, sz;
+	i32 width, height;
+	i32 channels, size;
 	void *data;
 };
 
@@ -34,7 +35,7 @@ static inline void
 image_InitFromFile(struct Image *img, const char *path)
 {
 	stbi_set_flip_vertically_on_load(true);
-	img->data = stbi_load(path, &img->w, &img->h, &img->ch, 0);
+	img->data = stbi_load(path, &img->width, &img->height, &img->channels, 0);
 
 	if(!img->data)
 		LOG_FATAL("Failed to load image %s\n", path);
