@@ -91,8 +91,7 @@ os_mprotect(void *chunk, u64 size)
 	if(status == 0)
 		return true;
 
-	LOG_ERROR("mprotect failed with status: %i\n", status);
-	LOG_ERROR("errno: %s\n", strerror(errno));
+	LOG_ERROR("mprotect failed with status: %i, got error %s\n", status, strerror(errno));
 	return false;
 }
 
