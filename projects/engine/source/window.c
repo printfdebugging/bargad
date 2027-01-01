@@ -8,14 +8,14 @@
 #endif
 
 #ifdef _WIN32
-static bool windows_get_dark_mode();
+static bool windows_GetDarkMode();
 #endif
 
-static void window_set_hints(struct WindowOptions wo);
+static void window_SetHints(struct WindowOptions wo);
 
 #if defined(DEBUG)
-static void opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param);
-static void window_setup_debug_callback();
+static void opengl_DebugCallback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param);
+static void window_SetupDebugCallback();
 #endif
 
 GLFWwindow *
@@ -26,7 +26,7 @@ window_Create(struct WindowOptions wo)
 #else
 
 	ENSURE(glfwInit(), "Failed to initialize glfw\n");
-	window_set_hints(wo);
+	window_SetHints(wo);
 
 	GLFWwindow *w = glfwCreateWindow(wo.properties.width, wo.properties.height, wo.properties.title, NULL, NULL);
 	ENSURE(w, "glfwCreateWindow failed\n");
@@ -39,7 +39,7 @@ window_Create(struct WindowOptions wo)
 
 #	if defined(_WIN32)
 	HWND hwnd = glfwGetWin32Window(w);
-	DWORD value = windows_get_dark_mode();
+	DWORD value = windows_GetDarkMode();
 	DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &value, sizeof(value));
 #	endif
 
@@ -96,12 +96,12 @@ window_SetupCallbacks(GLFWwindow *w, struct WindowCallbacks wc)
 	glfwSetErrorCallback(wc.error);
 
 #if defined(DEBUG)
-	window_setup_debug_callback();
+	window_SetupDebugCallback();
 #endif
 }
 
 static void
-window_set_hints(struct WindowOptions wo)
+window_SetHints(struct WindowOptions wo)
 {
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
@@ -121,7 +121,7 @@ window_set_hints(struct WindowOptions wo)
 
 #if defined(DEBUG)
 static void
-window_setup_debug_callback()
+window_SetupDebugCallback()
 {
 	i32 context_flags;
 	glGetIntegerv(GL_CONTEXT_FLAGS, &context_flags);
@@ -129,13 +129,13 @@ window_setup_debug_callback()
 	{
 		glEnable(GL_DEBUG_OUTPUT);
 		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-		glDebugMessageCallback(opengl_debug_callback, NULL);
+		glDebugMessageCallback(opengl_DebugCallback, NULL);
 		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, nullptr, GL_TRUE);
 	}
 }
 
 static void
-opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param)
+opengl_DebugCallback(u32 source, u32 type, u32 id, u32 severity, i32 length, const char *message, const void *user_param)
 {
 	const char *debug_source;
 	switch(source)
@@ -174,17 +174,17 @@ opengl_debug_callback(u32 source, u32 type, u32 id, u32 severity, i32 length, co
 
 #ifdef _WIN32
 static bool
-windows_get_dark_mode()
+windows_GetDarkMode()
 {
-	HINSTANCE ux_theme_lib = LoadLibraryExW(L"uxtheme.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
-	if(!ux_theme_lib)
+	HINSTANCE uxtheme_lib = LoadLibraryExW(L"uxtheme.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+	if(!uxtheme_lib)
 	{
 		LOG_WARNING("Failed to load uxtheme.dll, setting dark mode as the default\n");
 		return true;
 	}
 
-	bool use_dark_mode = GetProcAddress(ux_theme_lib, MAKEINTRESOURCEA(132))();
-	FreeLibrary(ux_theme_lib);
-	return use_dark_mode;
+	bool darkmode = GetProcAddress(uxtheme_lib, MAKEINTRESOURCEA(132))();
+	FreeLibrary(uxtheme_lib);
+	return darkmode;
 }
 #endif
