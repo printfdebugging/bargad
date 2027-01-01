@@ -35,14 +35,6 @@ struct OpenGLCamera
 	f32 sensitivity;
 };
 
-struct OpenGLState
-{
-	bool enable_depth;
-	bool enable_stencil;
-	u32 depth_function;
-	u32 clear_parameters;
-};
-
 struct FrameTime
 {
 	f32 now;

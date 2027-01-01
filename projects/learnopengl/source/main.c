@@ -15,7 +15,6 @@ struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
 struct OpenGLCamera C = {};
 struct FrameTime T = {};
-struct OpenGLState opengl = {};
 struct Shader shader = {};
 struct Manager manager = {};
 
@@ -276,11 +275,6 @@ game_LoadConfig()
 		.sensitivity = (f32)lua_GetNumber(L, "camera_sensitivity"),
 	};
 
-	opengl.enable_depth = (u32)lua_GetBoolean(L, "opengl_enable_depth");
-	opengl.enable_stencil = (u32)lua_GetBoolean(L, "opengl_enable_stencil");
-	opengl.depth_function = (u32)lua_GetNumber(L, "opengl_depth_function");
-	opengl.clear_parameters = (u32)lua_GetNumber(L, "opengl_clear_parameters");
-
 	T0_PATH = lua_GetString(L, "T0_PATH");
 }
 
@@ -308,18 +302,8 @@ void
 game_Run()
 {
 	shader_Create();
-
 	manager_Init(&manager);
-
-	u32 primitive_id = manager_LoadCubePrimitive(&manager);
-	struct Primitive *primitive = manager_GetPrimitive(&manager, primitive_id);
-	glBindVertexArray(primitive->array);
-
-	u32 texture_id = manager_LoadTexture(&manager, T0_PATH);
-	struct Texture *texture = manager_GetTexture(&manager, texture_id);
-	glActiveTexture(GL_TEXTURE0 + texture->unit);
-	glBindTexture(GL_TEXTURE_2D, texture->handle);
-	glProgramUniform1i(shader.program, shader.uniform_locations.textures[0], (i32)texture->unit);
+	u32 model = manager_LoadCubeModel(&manager, T0_PATH);
 
 	u32 uniform_block_index = glGetUniformBlockIndex(shader.program, "ShaderUniforms");
 	glUniformBlockBinding(shader.program, uniform_block_index, 0);
@@ -331,12 +315,9 @@ game_Run()
 	glBindBuffer(GL_UNIFORM_BUFFER, 0);
 	glBindBufferRange(GL_UNIFORM_BUFFER, 0, shader_uniforms_object, 0, sizeof(struct ShaderUBO));
 
-	if(opengl.enable_depth)
-		glEnable(GL_DEPTH_TEST);
-	if(opengl.enable_stencil)
-		glEnable(GL_STENCIL_TEST);
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LESS);
 
-	glDepthFunc(opengl.depth_function);
 	glClearColor(HexRGBA(0X00212bFF));
 	shader_UseProgram(&shader);
 
@@ -389,15 +370,12 @@ game_Run()
 		glBindBuffer(GL_UNIFORM_BUFFER, shader_uniforms_object);
 		glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(struct ShaderUBO), &shader.state);
 
-		glClear(opengl.clear_parameters);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
 		window_SwapBuffers(W);
 	}
 
-	if(opengl.enable_depth)
-		glDisable(GL_DEPTH_TEST);
-	if(opengl.enable_stencil)
-		glDisable(GL_STENCIL_TEST);
+	glDisable(GL_DEPTH_TEST);
 
 	manager_DeInit(&manager);
 

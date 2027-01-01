@@ -40,9 +40,4 @@ camera_pitch = 0.0
 camera_yaw = -90.0
 camera_sensitivity = 0.1
 
-opengl_enable_depth = true
-opengl_enable_stencil = true
-opengl_depth_function = GL.LESS
-opengl_clear_parameters = GL.COLOR_BUFFER_BIT | GL.DEPTH_BUFFER_BIT | GL.STENCIL_BUFFER_BIT
-
 T0_PATH = PROJECT_ASSETS .. "bargad.png"
