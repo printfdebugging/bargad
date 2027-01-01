@@ -71,7 +71,7 @@ clean:
 	rm -rf .clangd
 
 init:
-	git submodule update --init --recursive
+	git -c submodule.fetchJobs=0 submodule update --init --recursive
 
 update:
 	git submodule update --init --recursive --remote --merge
