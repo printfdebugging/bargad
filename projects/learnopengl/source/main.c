@@ -1,4 +1,4 @@
-#include "data.h"
+#include "manager.h"
 #include "types.h"
 
 #include "engine/engine.h"
@@ -6,18 +6,18 @@
 #include <stdlib.h>
 
 static const char *attributes[] = {
-	[VERTEX_ATTRIBUTE_TYPE_POSITION] = "position",
-	[VERTEX_ATTRIBUTE_TYPE_COLOR] = "color",
-	[VERTEX_ATTRIBUTE_TYPE_UV] = "uv",
+	[SHADER_VERTEX_ATTRIBUTE_TYPE_POSITION] = "position",
+	[SHADER_VERTEX_ATTRIBUTE_TYPE_COLOR] = "color",
+	[SHADER_VERTEX_ATTRIBUTE_TYPE_UV] = "uv",
 };
 
 struct OrthographicProjection orthographic = {};
 struct PerspectiveProjection perspective = {};
 struct OpenGLCamera C = {};
 struct FrameTime T = {};
-struct Image img = {};
 struct OpenGLState opengl = {};
 struct Shader shader = {};
+struct Manager manager = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
 mat4s V = { GLM_MAT4_IDENTITY_INIT };
@@ -31,11 +31,6 @@ const i32 width = 1200;
 const i32 height = 600;
 f32 mouse_lastx;
 f32 mouse_lasty;
-
-u32 vertex_array = 0;
-u32 vertex_buffer = 0;
-u32 texture;
-u32 texture_unit = 0;
 
 vec3s translate;
 vec3s rotation_axis;
@@ -290,21 +285,6 @@ game_LoadConfig()
 }
 
 void
-model_CreateGLObjects()
-{
-	glGenVertexArrays(1, &vertex_array);
-	glBindVertexArray(vertex_array);
-
-	glGenBuffers(1, &vertex_buffer);
-	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(VERTEX_ATTRIBUTE_TYPE_POSITION, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)0);
-	glVertexAttribPointer(VERTEX_ATTRIBUTE_TYPE_UV, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(f32), (void *)(3 * sizeof(f32)));
-	glEnableVertexAttribArray(VERTEX_ATTRIBUTE_TYPE_POSITION);
-	glEnableVertexAttribArray(VERTEX_ATTRIBUTE_TYPE_UV);
-}
-
-void
 shader_Create()
 {
 	const char *VERT_SHADER_SOURCE = lua_GetString(L, "VERT_SHADER_SOURCE");
@@ -328,7 +308,18 @@ void
 game_Run()
 {
 	shader_Create();
-	model_CreateGLObjects();
+
+	manager_Init(&manager);
+
+	u32 primitive_id = manager_LoadCubePrimitive(&manager);
+	struct Primitive *primitive = manager_GetPrimitive(&manager, primitive_id);
+	glBindVertexArray(primitive->array);
+
+	u32 texture_id = manager_LoadTexture(&manager, T0_PATH);
+	struct Texture *texture = manager_GetTexture(&manager, texture_id);
+	glActiveTexture(GL_TEXTURE0 + texture->unit);
+	glBindTexture(GL_TEXTURE_2D, texture->handle);
+	glProgramUniform1i(shader.program, shader.uniform_locations.textures[0], (i32)texture->unit);
 
 	u32 uniform_block_index = glGetUniformBlockIndex(shader.program, "ShaderUniforms");
 	glUniformBlockBinding(shader.program, uniform_block_index, 0);
@@ -340,29 +331,10 @@ game_Run()
 	glBindBuffer(GL_UNIFORM_BUFFER, 0);
 	glBindBufferRange(GL_UNIFORM_BUFFER, 0, shader_uniforms_object, 0, sizeof(struct ShaderUBO));
 
-	image_InitFromFile(&img, T0_PATH);
-	u64 imgfmt = image_GetFormatFromChannels(img.channels);
-
-	glActiveTexture(GL_TEXTURE0);
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
-	glTexImage2D(GL_TEXTURE_2D, 0, (i32)imgfmt, img.width, img.height, 0, (u32)imgfmt, GL_UNSIGNED_BYTE, img.data);
-	glGenerateMipmap(GL_TEXTURE_2D);
-	glTextureParameteri(texture, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
-	glTextureParameteri(texture, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
-	glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glProgramUniform1i(shader.program, shader.uniform_locations.textures[0], (i32)0);
-
 	if(opengl.enable_depth)
 		glEnable(GL_DEPTH_TEST);
 	if(opengl.enable_stencil)
 		glEnable(GL_STENCIL_TEST);
-
-	glEnable(GL_MULTISAMPLE);
-	glEnable(GL_CULL_FACE);
-	glCullFace(GL_FRONT);
-	glFrontFace(GL_CCW);
 
 	glDepthFunc(opengl.depth_function);
 	glClearColor(HexRGBA(0X00212bFF));
@@ -427,12 +399,7 @@ game_Run()
 	if(opengl.enable_stencil)
 		glDisable(GL_STENCIL_TEST);
 
-	glBindVertexArray(0);
-	glDeleteBuffers(1, &vertex_buffer);
-	glDeleteVertexArrays(1, &vertex_array);
-	glDeleteTextures(1, &texture);
+	manager_DeInit(&manager);
 
 	shader_DeInit(&shader);
-
-	image_DeInit(&img);
 }

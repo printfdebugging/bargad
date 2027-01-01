@@ -7,13 +7,6 @@
 
 #include <assert.h>
 
-enum VertexAttributeType
-{
-	VERTEX_ATTRIBUTE_TYPE_POSITION,
-	VERTEX_ATTRIBUTE_TYPE_COLOR,
-	VERTEX_ATTRIBUTE_TYPE_UV,
-};
-
 struct OrthographicProjection
 {
 	f32 left;
