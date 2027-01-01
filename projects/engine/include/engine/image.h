@@ -17,7 +17,7 @@ struct Image
 };
 
 static inline u64
-image_GetChannelsFromFormat(i32 ch)
+image_GetFormatFromChannels(i32 ch)
 {
 	switch(ch)
 	{
