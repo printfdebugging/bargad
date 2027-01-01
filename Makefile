@@ -15,7 +15,11 @@ release: build-Release
 configure-%:
 	cmake -G Ninja -DCMAKE_C_COMPILER=$(CC) -DCMAKE_CXX_COMPILER=$(CXX) -DCMAKE_BUILD_TYPE=$* -DCMAKE_INSTALL_PREFIX=install -B build/$*
 
-build-%: configure-%
+.PRECIOUS: build/%/build.ninja
+build/%/build.ninja:
+	$(MAKE) configure-$*
+
+build-%: build/%/build.ninja
 	cmake --build build/$*
 
 test: debug
@@ -72,11 +76,11 @@ init:
 update:
 	git submodule update --init --recursive --remote --merge
 
-run-%: configure-Debug
+run-%: build/Debug/build.ninja
 	cmake --build build/Debug --target $*
 	./build/Debug/bin/$* $(ARGS)
 
-%: configure-Debug
+%: build/Debug/build.ninja
 	cmake --build build/Debug --target $@
 
 Makefile: ;
