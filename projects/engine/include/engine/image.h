@@ -13,10 +13,11 @@ struct Image
 {
 	i32 width, height;
 	i32 channels, size;
+	u32 format;
 	void *data;
 };
 
-static inline u64
+static inline u32
 image_GetFormatFromChannels(i32 ch)
 {
 	switch(ch)
@@ -36,6 +37,7 @@ image_InitFromFile(struct Image *img, const char *path)
 {
 	stbi_set_flip_vertically_on_load(true);
 	img->data = stbi_load(path, &img->width, &img->height, &img->channels, 0);
+	img->format = image_GetFormatFromChannels(img->channels);
 	ENSURE(img->data);
 }
 
