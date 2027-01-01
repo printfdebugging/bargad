@@ -69,6 +69,10 @@ manager_Init(struct Manager *m)
 	for(u32 i = 0; i < MAX_PRIMITIVES; ++i)
 		m->primitives[i] = (struct Primitive) {};
 	m->primitive_count = 0;
+
+	for(u32 i = 0; i < MAX_MODELS; ++i)
+		m->models[i] = (struct Model) {};
+	m->model_count = 0;
 }
 
 void
@@ -81,6 +85,27 @@ manager_DeInit(struct Manager *m)
 	for(u32 i = 0; i < m->primitive_count; ++i)
 		manager_UnloadPrimitive(&m->primitives[i]);
 	m->primitive_count = 0;
+
+	/*!
+	 * @note We don't need to unload models as they are
+	 * nothing but indices into the texture/primitive
+	 * arrays.
+	 */
+	m->model_count = 0;
+}
+
+u32
+manager_LoadCubeModel(struct Manager *m, const char *texture_filepath)
+{
+	u32 index = m->model_count++;
+	ENSURE(m->model_count < MAX_MODELS);
+
+	struct Model model = {};
+	model.primitive = manager_LoadCubePrimitive(m);
+	model.texture = manager_LoadTexture(m, texture_filepath);
+
+	m->models[index] = model;
+	return index;
 }
 
 u32
