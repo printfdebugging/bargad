@@ -34,4 +34,15 @@
 		abort(); \
 	}
 
+#if defined(DEBUG)
+#	define ASSERT(x) \
+		do \
+		{ \
+			if(!(x)) \
+				LOG_FATAL("assertion failed: %s\n", #x); \
+		} while(0)
+#else
+#	define ASSERT(x) ((void)0)
+#endif
+
 #endif

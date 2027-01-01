@@ -8,19 +8,9 @@
 bool
 arena_Init(struct Arena *arena, struct ArenaOptions opts)
 {
-#if defined(DEBUG)
-	if(!opts.alignment || !opts.chunksz || !opts.reserve)
-	{
-		LOG_ERROR("invalid arena_options\n");
-		return false;
-	}
-
-	if(!ispowerof2(opts.alignment) || !ispowerof2(opts.chunksz))
-	{
-		LOG_ERROR("options.alignment %" PRIu64 ", or options.chunksize %" PRIu64 " is not a power of 2\n", opts.alignment, opts.chunksz);
-		return false;
-	}
-#endif
+	ASSERT(ispowerof2(opts.alignment));
+	ASSERT(ispowerof2(opts.chunksz));
+	ASSERT(ispowerof2(opts.reserve));
 
 	u64 pagesz = os_getinfo().memory.pagesz;
 	opts.reserve = roundup(opts.reserve, pagesz);
@@ -28,10 +18,7 @@ arena_Init(struct Arena *arena, struct ArenaOptions opts)
 
 	void *chunk = os_mmap(opts.reserve);
 	if(!chunk || !os_mprotect(chunk, opts.chunksz))
-	{
 		LOG_FATAL("failed to allocate, reserve, or commit memory\n");
-		return false;
-	}
 
 	arena->beginning = chunk;
 	arena->current = chunk;

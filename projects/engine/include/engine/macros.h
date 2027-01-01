@@ -21,24 +21,21 @@ ispowerof2(u64 x)
 static inline u64
 roundup(u64 x, u64 to)
 {
-	if(!ispowerof2(to))
-		LOG_ERROR("%" PRIu64 " is not a power of 2\n", to);
+	ASSERT(ispowerof2(to));
 	return (x + (to - 1)) & ~(to - 1);
 }
 
 static inline u64
 rounddown(u64 x, u64 to)
 {
-	if(!ispowerof2(to))
-		LOG_ERROR("%" PRIu64 " is not a power of 2\n", to);
+	ASSERT(ispowerof2(to));
 	return x & ~(to - 1);
 }
 
 static inline u64
 paddingfor(u64 x, u64 to)
 {
-	if(!ispowerof2(to))
-		LOG_ERROR("%" PRIu64 " is not a power of 2\n", to);
+	ASSERT(ispowerof2(to));
 	return -x & (to - 1);
 }
 
