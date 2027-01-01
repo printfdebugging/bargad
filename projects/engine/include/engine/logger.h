@@ -45,4 +45,11 @@
 #	define ASSERT(x) ((void)0)
 #endif
 
+#define ENSURE(x) \
+	do \
+	{ \
+		if(!(x)) \
+			LOG_FATAL("failed: %s\n", #x); \
+	} while(0)
+
 #endif

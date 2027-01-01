@@ -17,8 +17,7 @@ arena_Init(struct Arena *arena, struct ArenaOptions opts)
 	opts.chunksz = roundup(opts.chunksz, pagesz);
 
 	void *chunk = os_mmap(opts.reserve);
-	if(!chunk || !os_mprotect(chunk, opts.chunksz))
-		LOG_FATAL("failed to allocate, reserve, or commit memory\n");
+	ENSURE(chunk && os_mprotect(chunk, opts.chunksz));
 
 	arena->beginning = chunk;
 	arena->current = chunk;
@@ -47,10 +46,8 @@ arena_Allocate(struct Arena *arena, u64 size)
 
 	required = roundup(required - available, arena->options.chunksz);
 
-	if(remaining < required)
-		LOG_FATAL("the reserves can't fulfill this request\n");
-	if(!os_mprotect(arena->end, required))
-		LOG_FATAL("failed to commit memory\n");
+	ENSURE(remaining < required);
+	ENSURE(os_mprotect(arena->end, required));
 
 	arena->end += required;
 	return arena_Allocate(arena, size);
