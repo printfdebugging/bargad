@@ -83,6 +83,34 @@ static struct utf8_roundtrip data[] = {
 		.bytelen = 1,
 		.runelen = 1,
 	},
+	{
+		.utf8 = (u8 *)"\x00\x7f",
+		.bytes = { 0x00, 0x7f },
+		.runes = { 0, 127 },
+		.bytelen = 2,
+		.runelen = 2,
+	},
+	{
+		.utf8 = (u8 *)"\xc2\x80\xdf\xbf",
+		.bytes = { 0xc2, 0x80, 0xdf, 0xbf },
+		.runes = { 128, 2047 },
+		.bytelen = 4,
+		.runelen = 2,
+	},
+	{
+		.utf8 = (u8 *)"\xe0\xa0\x80\xef\xbf\xbf",
+		.bytes = { 0xe0, 0xa0, 0x80, 0xef, 0xbf, 0xbf },
+		.runes = { 2048, 65535 },
+		.bytelen = 6,
+		.runelen = 2,
+	},
+	{
+		.utf8 = (u8 *)"\xf0\x90\x80\x80\xf4\x8f\xbf\xbf",
+		.bytes = { 0xf0, 0x90, 0x80, 0x80, 0xf4, 0x8f, 0xbf, 0xbf },
+		.runes = { 65536, 1114111 },
+		.bytelen = 8,
+		.runelen = 2,
+	},
 };
 
 int
