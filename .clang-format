@@ -54,6 +54,7 @@ AllowShortFunctionsOnASingleLine: false
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortCaseLabelsOnASingleLine: true
+AllowShortRecordOnASingleLine: Always
 
 # Argument and parameter packing
 BinPackArguments: false
