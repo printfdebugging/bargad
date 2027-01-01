@@ -45,11 +45,11 @@
 #	define ASSERT(x) ((void)0)
 #endif
 
-#define ENSURE(x) \
+#define ENSURE(x, ...) \
 	do \
 	{ \
 		if(!(x)) \
-			LOG_FATAL("failed: %s\n", #x); \
+			LOG_FATAL("failed: %s. %s\n", #x, "" __VA_ARGS__); \
 	} while(0)
 
 #endif
