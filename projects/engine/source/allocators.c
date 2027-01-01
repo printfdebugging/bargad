@@ -46,7 +46,7 @@ arena_Allocate(struct Arena *arena, u64 size)
 
 	required = roundup(required - available, arena->options.chunksz);
 
-	ENSURE(remaining < required);
+	ENSURE(remaining >= required);
 	ENSURE(os_mprotect(arena->end, required));
 
 	arena->end += required;
