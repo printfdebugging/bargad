@@ -11,9 +11,8 @@
 inline static lua_State *
 lua_Init(bool openlibs)
 {
-	lua_State *L = NULL;
-	if(!(L = luaL_newstate()))
-		LOG_FATAL("Failed to create lua_State\n");
+	lua_State *L = luaL_newstate();
+	ENSURE(L);
 	if(openlibs)
 		luaL_openlibs(L);
 	return L;

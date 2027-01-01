@@ -36,9 +36,7 @@ image_InitFromFile(struct Image *img, const char *path)
 {
 	stbi_set_flip_vertically_on_load(true);
 	img->data = stbi_load(path, &img->width, &img->height, &img->channels, 0);
-
-	if(!img->data)
-		LOG_FATAL("Failed to load image %s\n", path);
+	ENSURE(img->data);
 }
 
 /*!
