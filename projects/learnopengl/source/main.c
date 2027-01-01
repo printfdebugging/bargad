@@ -341,7 +341,7 @@ game_Run()
 	glBindBufferRange(GL_UNIFORM_BUFFER, 0, shader_uniforms_object, 0, sizeof(struct ShaderUBO));
 
 	image_InitFromFile(&img, T0_PATH);
-	u64 imgfmt = image_GetChannelsFromFormat(img.channels);
+	u64 imgfmt = image_GetFormatFromChannels(img.channels);
 
 	glActiveTexture(GL_TEXTURE0);
 	glGenTextures(1, &texture);
