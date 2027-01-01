@@ -48,13 +48,13 @@ unicode_UTF8Bytelen(u8 b)
 u8
 unicode_RuneBytelen(u32 rune)
 {
-	if(rune < 0x0000007F)
+	if(rune <= 0x0000007F)
 		return 1;
-	if(0x00000080 < rune && rune < 0x000007FF)
+	if(0x00000080 <= rune && rune <= 0x000007FF)
 		return 2;
-	if(0x00000800 < rune && rune < 0x0000FFFF)
+	if(0x00000800 <= rune && rune <= 0x0000FFFF)
 		return 3;
-	if(0x00010000 < rune && rune < 0x0010FFFF)
+	if(0x00010000 <= rune && rune <= 0x0010FFFF)
 		return 4;
 	return 0;
 }
