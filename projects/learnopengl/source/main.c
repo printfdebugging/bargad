@@ -16,6 +16,7 @@ struct PerspectiveProjection perspective = {};
 struct OpenGLCamera C = {};
 struct FrameTime T = {};
 struct Shader shader = {};
+struct ShaderUBO shader_state = {};
 struct Manager manager = {};
 
 mat4s M = { GLM_MAT4_IDENTITY_INIT };
@@ -295,7 +296,7 @@ shader_Create()
 	}
 
 	shader.program = sp;
-	shader.uniform_locations.textures[0] = shader_GetLocation(&shader, "T0");
+	shader.locations.textures[0] = shader_GetLocation(&shader, "T0");
 }
 
 void
@@ -362,13 +363,14 @@ game_Run()
 			// glProgramUniformMatrix4fv(shader.program, shader.locations.P, 1, GL_FALSE, P.col[0].raw);
 		}
 
-		shader.state.near = perspective.near;
-		shader.state.far = perspective.far;
-		shader.state.model = M;
-		shader.state.view = V;
-		shader.state.projection = P;
+		shader_state.near = perspective.near;
+		shader_state.far = perspective.far;
+		shader_state.model = M;
+		shader_state.view = V;
+		shader_state.projection = P;
+
 		glBindBuffer(GL_UNIFORM_BUFFER, shader_uniforms_object);
-		glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(struct ShaderUBO), &shader.state);
+		glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(struct ShaderUBO), &shader_state);
 
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 		glDrawArrays(GL_TRIANGLES, 0, 36);
