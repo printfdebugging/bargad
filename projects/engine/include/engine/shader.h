@@ -22,19 +22,19 @@ enum ShaderVertexAttributeType
 	SHADER_VERTEX_ATTRIBUTE_TYPE_COUNT,
 };
 
+struct ShaderUBO
+{
+	mat4s model, view, projection;
+	float near, far;
+};
+
 struct Shader
 {
-	struct ShaderUBO
-	{
-		mat4s model, view, projection;
-		float near, far;
-	} state;
-
 	struct ShaderUniformLocations
 	{
 		i32 textures[TEXTURE_COUNT];
-		i32 type;
-	} uniform_locations;
+		i32 shader_type;
+	} locations;
 
 	struct ShaderUniformValues
 	{
