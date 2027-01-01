@@ -5,7 +5,7 @@
 
 #include <inttypes.h>
 
-bool
+void
 arena_Init(struct Arena *arena, struct ArenaOptions opts)
 {
 	ASSERT(ispowerof2(opts.alignment));
@@ -23,7 +23,6 @@ arena_Init(struct Arena *arena, struct ArenaOptions opts)
 	arena->current = chunk;
 	arena->end = arena->current + opts.chunksz;
 	arena->options = opts;
-	return true;
 }
 
 void *

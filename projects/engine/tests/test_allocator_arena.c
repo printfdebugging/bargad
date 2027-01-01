@@ -17,8 +17,7 @@ test_allocator_arena(int argc, char *argv[])
 	};
 
 	struct Arena arena;
-	if(!arena_Init(&arena, options))
-		return EXIT_FAILURE;
+	arena_Init(&arena, options);
 
 	for(u64 idx = 0; idx < 8'000'000; ++idx)
 	{

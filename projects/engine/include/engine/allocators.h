@@ -22,12 +22,12 @@ struct Arena
 };
 
 /*!
- * @brief `arena_init`
+ * @brief `arena_Init`
  * - Arena should be allocated/managed by the caller
  * - Reserves `options.reserve` size virtual address space
  * - Commits `options.chunksize` for the initial capacity
  */
-bool arena_Init(struct Arena *arena, struct ArenaOptions opts);
+void arena_Init(struct Arena *arena, struct ArenaOptions opts);
 
 /*!
  * @brief `arena_allocate`

@@ -36,13 +36,7 @@ struct Env
 static inline void
 env_Init(__env, struct EnvOptions options)
 {
-	bool initialization_failed =
-		!arena_Init(&env->arena, options.arena_options);
-
-	if(initialization_failed)
-	{
-		LOG_FATAL("Failed to initialize env\n");
-	}
+	arena_Init(&env->arena, options.arena_options);
 }
 
 /*!

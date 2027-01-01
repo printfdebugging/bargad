@@ -54,8 +54,7 @@ test_allocator_arena_threading(int argc, char *argv[])
 	for(u64 proc = 0; proc < procs; ++proc)
 	{
 		contexts[proc].number = proc;
-		if(!arena_Init(&contexts[proc].arena, options))
-			return EXIT_FAILURE;
+		arena_Init(&contexts[proc].arena, options);
 	}
 
 	for(u64 proc = 0; proc < procs; ++proc)
