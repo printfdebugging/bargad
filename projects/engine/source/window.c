@@ -22,26 +22,18 @@ GLFWwindow *
 window_Create(struct WindowOptions wo)
 {
 #if defined(__APPLE__)
-	LOG_ERROR("We do not support APPLE as APPLE doesn't support OpenGL 4.6\n");
-	return NULL;
+	LOG_FATAL("We do not support APPLE as APPLE doesn't support OpenGL 4.6\n");
 #else
-	if(!glfwInit())
-	{
-		LOG_ERROR("Failed to initialize glfw\n");
-		return NULL;
-	}
 
+	ENSURE(glfwInit(), "Failed to initialize glfw\n");
 	window_set_hints(wo);
 
 	GLFWwindow *w = glfwCreateWindow(wo.properties.width, wo.properties.height, wo.properties.title, NULL, NULL);
-	if(!w)
-	{
-		glfwTerminate();
-		return NULL;
-	}
+	ENSURE(w, "glfwCreateWindow failed\n");
 
 	glfwMakeContextCurrent(w);
-	gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+	ENSURE(gladLoadGLLoader((GLADloadproc)glfwGetProcAddress), "Failed to set glad as the OpenGL loader\n");
+
 	glfwSetInputMode(w, GLFW_CURSOR, wo.properties.cursor_input_mode);
 	glfwSwapInterval(1);
 
@@ -61,23 +53,21 @@ window_Create(struct WindowOptions wo)
 void
 window_GetBounds(GLFWwindow *w, i32 *width, i32 *height)
 {
-	if(!w)
-	{
-		LOG_ERROR("Received a NULL window argument\n");
-		return;
-	}
+	ASSERT(w != NULL);
 	glfwGetWindowSize(w, width, height);
 }
 
 void
 window_Destroy(GLFWwindow *w)
 {
+	ASSERT(w);
 	glfwDestroyWindow(w);
 }
 
 bool
 window_ShouldClose(GLFWwindow *w)
 {
+	ASSERT(w);
 	return glfwWindowShouldClose(w);
 }
 
@@ -90,12 +80,14 @@ window_PollEvents()
 void
 window_SwapBuffers(GLFWwindow *w)
 {
+	ASSERT(w);
 	glfwSwapBuffers(w);
 }
 
 void
 window_SetupCallbacks(GLFWwindow *w, struct WindowCallbacks wc)
 {
+	ASSERT(w);
 	glfwSetCursorPosCallback(w, wc.cursor_position);
 	glfwSetScrollCallback(w, wc.scroll);
 	glfwSetFramebufferSizeCallback(w, wc.framebuffer_resize);
